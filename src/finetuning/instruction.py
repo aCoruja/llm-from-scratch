@@ -253,6 +253,60 @@ def gerar_resposta_instrucao(
     return extrair_texto_resposta(texto_completo, prompt)
 
 
+def _normalizar_tokens(texto: str) -> list[str]:
+    """Minúsculas, remove pontuação nas bordas e separa por espaço."""
+    pontuacao = ".,;:!?\"'()[]{}"
+    return [t.strip(pontuacao) for t in texto.lower().split() if t.strip(pontuacao)]
+
+
+def pontuar_resposta(resposta: str, esperado: str) -> dict:
+    """
+    Response Evaluation automática (sem LLM juiz): compara a resposta gerada com
+    a resposta de referência por correspondência exata normalizada e F1 de tokens
+    (sobreposição de palavras, como no SQuAD).
+    """
+    r_tok = _normalizar_tokens(resposta)
+    e_tok = _normalizar_tokens(esperado)
+    exata = float(r_tok == e_tok and len(e_tok) > 0)
+    if not r_tok or not e_tok:
+        return {"exata": exata, "f1_tokens": 0.0}
+
+    restantes = list(e_tok)
+    comuns = 0
+    for tok in r_tok:
+        if tok in restantes:
+            restantes.remove(tok)
+            comuns += 1
+    if comuns == 0:
+        return {"exata": exata, "f1_tokens": 0.0}
+    precisao = comuns / len(r_tok)
+    revocacao = comuns / len(e_tok)
+    return {"exata": exata, "f1_tokens": 2 * precisao * revocacao / (precisao + revocacao)}
+
+
+def avaliar_respostas(
+    registros: list[dict],
+    model: GPTModel,
+    tokenizer,
+    device: torch.device,
+    max_new_tokens: int = 80,
+) -> dict:
+    """Gera respostas para `registros` e agrega correspondência exata e F1 de tokens."""
+    respostas, notas = [], []
+    for reg in registros:
+        resposta = gerar_resposta_instrucao(reg, model, tokenizer, device, max_new_tokens)
+        respostas.append(resposta)
+        notas.append(pontuar_resposta(resposta, str(reg["output"])))
+    n = max(1, len(notas))
+    return {
+        "num_exemplos": len(notas),
+        "exata_media": sum(x["exata"] for x in notas) / n,
+        "f1_tokens_medio": sum(x["f1_tokens"] for x in notas) / n,
+        "respostas": respostas,
+        "notas": notas,
+    }
+
+
 def treinar_modelo_instrucoes(
     model: GPTModel,
     train_loader: DataLoader,
@@ -308,6 +362,7 @@ def executar_pipeline_instrucoes(
     weight_decay: float = 0.1,
     max_amostras: int | None = None,
     num_exemplos_aval: int = 8,
+    num_aval_respostas: int | None = None,
     device: torch.device | str | None = None,
     pasta_dados: str = PASTA_DADOS_PADRAO,
     seed: int = 123,
@@ -341,6 +396,8 @@ def executar_pipeline_instrucoes(
     # Avaliação ANTES do instruction fine-tuning
     val_loss_antes = calc_loss_loader(val_loader, model, device, num_batches=5)
     test_loss_antes = calc_loss_loader(test_loader, model, device, num_batches=5)
+    registros_aval = dados_teste if num_aval_respostas is None else dados_teste[:num_aval_respostas]
+    aval_antes = avaliar_respostas(registros_aval, model, tokenizer, device)
 
     exemplos_teste = dados_teste[: min(num_exemplos_aval, len(dados_teste))]
     exemplos_extras = [
@@ -384,6 +441,7 @@ def executar_pipeline_instrucoes(
     # Avaliação DEPOIS do instruction fine-tuning
     val_loss_depois = calc_loss_loader(val_loader, model, device, num_batches=5)
     test_loss_depois = calc_loss_loader(test_loader, model, device, num_batches=5)
+    aval_depois = avaliar_respostas(registros_aval, model, tokenizer, device)
 
     respostas_depois = [
         gerar_resposta_instrucao(reg, model, tokenizer, device, max_new_tokens=80)
@@ -431,7 +489,25 @@ def executar_pipeline_instrucoes(
             "val_ppl_depois": calc_perplexity(val_loss_depois),
             "test_loss_depois": test_loss_depois,
             "test_ppl_depois": calc_perplexity(test_loss_depois),
+            "respostas_num_exemplos": aval_depois["num_exemplos"],
+            "respostas_exata_antes": aval_antes["exata_media"],
+            "respostas_exata_depois": aval_depois["exata_media"],
+            "respostas_f1_antes": aval_antes["f1_tokens_medio"],
+            "respostas_f1_depois": aval_depois["f1_tokens_medio"],
         },
+        "avaliacao_teste": [
+            {
+                "instrucao": reg["instruction"],
+                "entrada": reg.get("input", ""),
+                "resposta_esperada": reg["output"],
+                "antes": ra, "f1_antes": na["f1_tokens"],
+                "depois": rd, "f1_depois": nd["f1_tokens"],
+            }
+            for reg, ra, na, rd, nd in zip(
+                registros_aval, aval_antes["respostas"], aval_antes["notas"],
+                aval_depois["respostas"], aval_depois["notas"],
+            )
+        ],
         "historico": historico,
         "comparacoes": comparacoes,
         "arquivo_respostas": caminho_saida,
@@ -456,6 +532,11 @@ def exibir_relatorio_entregavel5(res: dict) -> None:
     )
     print(f"Teste Inédito ANTES  | Loss: {m['test_loss_antes']:.4f} | PPL: {m['test_ppl_antes']:.2f}")
     print(f"Teste Inédito DEPOIS | Loss: {m['test_loss_depois']:.4f} | PPL: {m['test_ppl_depois']:.2f}")
+    print(
+        f"Response Evaluation ({m['respostas_num_exemplos']} instruções de teste): "
+        f"F1 de tokens {m['respostas_f1_antes']:.3f} -> {m['respostas_f1_depois']:.3f} | "
+        f"Exata {m['respostas_exata_antes']:.1%} -> {m['respostas_exata_depois']:.1%}"
+    )
 
     print("\n--- Comparação de Respostas em Instruções Inéditas (Antes vs. Depois) ---")
     for i, item in enumerate(res["comparacoes"], start=1):

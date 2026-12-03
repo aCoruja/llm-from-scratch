@@ -1,0 +1,1594 @@
+{
+  "ambiente": {
+    "python": "3.11.15",
+    "torch": "2.15.0+cu132",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 2050"
+  },
+  "entregavel2": {
+    "tamanho_modelo": "124M",
+    "total_params": 163037184,
+    "tied_params": 124439808,
+    "perda_uniforme_teorica": 10.82490511970208,
+    "aleatorio": {
+      "loss": 10.98678207397461,
+      "perplexity": 59087.93718253266,
+      "entropia_nats": 10.656976699829102,
+      "top5_proximo_token": [
+        {
+          "token": "arcity",
+          "prob": 0.000204
+        },
+        {
+          "token": "INT",
+          "prob": 0.000189
+        },
+        {
+          "token": "..................",
+          "prob": 0.000167
+        },
+        {
+          "token": " equ",
+          "prob": 0.000149
+        },
+        {
+          "token": " Plane",
+          "prob": 0.000149
+        }
+      ]
+    },
+    "pretreinado": {
+      "loss": 3.976683759689331,
+      "perplexity": 53.339852831700604,
+      "entropia_nats": 3.938577175140381,
+      "top5_proximo_token": [
+        {
+          "token": " forward",
+          "prob": 0.170206
+        },
+        {
+          "token": " to",
+          "prob": 0.103028
+        },
+        {
+          "token": " along",
+          "prob": 0.055727
+        },
+        {
+          "token": ".",
+          "prob": 0.049858
+        },
+        {
+          "token": ",",
+          "prob": 0.048216
+        }
+      ]
+    },
+    "tabela_mapeamento": [
+      {
+        "origem_openai": "params['wte']",
+        "formato_origem": "(50257, 768)",
+        "destino_gptmodel": "gpt.tok_emb.weight",
+        "transformacao": "Cópia direta (tabela de embeddings BPE)"
+      },
+      {
+        "origem_openai": "params['wpe']",
+        "formato_origem": "(1024, 768)",
+        "destino_gptmodel": "gpt.pos_emb.weight",
+        "transformacao": "Cópia direta (posições aprendidas 0..1023)"
+      },
+      {
+        "origem_openai": "blocks[b]['attn']['c_attn']['w']",
+        "formato_origem": "(768, 2304)",
+        "destino_gptmodel": "trf_blocks[b].att.W_{query,key,value}.weight",
+        "transformacao": "np.split(3, axis=-1) + transposição (.T)"
+      },
+      {
+        "origem_openai": "blocks[b]['attn']['c_attn']['b']",
+        "formato_origem": "(2304,)",
+        "destino_gptmodel": "trf_blocks[b].att.W_{query,key,value}.bias",
+        "transformacao": "np.split(3, axis=-1) (exige qkv_bias=True)"
+      },
+      {
+        "origem_openai": "blocks[b]['attn']['c_proj']['w' / 'b']",
+        "formato_origem": "(768, 768) / (768,)",
+        "destino_gptmodel": "trf_blocks[b].att.out_proj.{weight,bias}",
+        "transformacao": "Transposição (.T) no peso; bias direto"
+      },
+      {
+        "origem_openai": "blocks[b]['mlp']['c_fc']['w' / 'b']",
+        "formato_origem": "(768, 3072) / (3072,)",
+        "destino_gptmodel": "trf_blocks[b].ff.layers[0].{weight,bias}",
+        "transformacao": "Transposição (.T) -> (3072, 768)"
+      },
+      {
+        "origem_openai": "blocks[b]['mlp']['c_proj']['w' / 'b']",
+        "formato_origem": "(3072, 768) / (768,)",
+        "destino_gptmodel": "trf_blocks[b].ff.layers[2].{weight,bias}",
+        "transformacao": "Transposição (.T) -> (768, 3072)"
+      },
+      {
+        "origem_openai": "blocks[b]['ln_1' / 'ln_2']['g' / 'b']",
+        "formato_origem": "(768,)",
+        "destino_gptmodel": "trf_blocks[b].norm{1,2}.{scale,shift}",
+        "transformacao": "g -> scale (gamma), b -> shift (beta)"
+      },
+      {
+        "origem_openai": "params['g'] / params['b']",
+        "formato_origem": "(768,)",
+        "destino_gptmodel": "gpt.final_norm.{scale,shift}",
+        "transformacao": "Cópia direta na LayerNorm final"
+      },
+      {
+        "origem_openai": "params['wte']",
+        "formato_origem": "(50257, 768)",
+        "destino_gptmodel": "gpt.out_head.weight",
+        "transformacao": "Weight Tying (compartilha matriz com tok_emb)"
+      }
+    ],
+    "geracoes": [
+      {
+        "prompt": "Every effort moves you",
+        "aleatorio_greedy": "Every effort moves youarcity warrQu motivateYS Coreints kernel 220redited Tooth m BLACK econom soloador CostPaTesformation Chow metabolism congratTime operation Betty jump sideline imb BYU inherit boneuntilraqifi",
+        "pretreinado_greedy": "Every effort moves you forward.\n\nThe first step is to understand the importance of your work.\n\nThe second step is to understand the importance of your work.\n\nThe third step",
+        "pretreinado_topk_temp": "Every effort moves you as far as the eye can see.\n\nIt's not that you have to be a very bright boy to love. As long as you do well on tests and get"
+      },
+      {
+        "prompt": "Artificial intelligence and neural networks can",
+        "aleatorio_greedy": "Artificial intelligence and neural networks can sensationalenglish slammingSalnette F accessibilityitars pleaded PJ delayed Livingston164jun understatement correctional originating animated Russell understand lucid legacy spiked escortedbuster worthy worried irresistible//// remarked crippling Depths telephone guardian Jordan",
+        "pretreinado_greedy": "Artificial intelligence and neural networks can be used to create a new kind of computer, one that can be used to solve problems in a way that is not possible with traditional computers.\n\nThe new machine is",
+        "pretreinado_topk_temp": "Artificial intelligence and neural networks can also become the most valuable tools in any field, from AI to neurochemistry.\n\nA new paper by a group of researchers at Harvard, Harvard Business School and MIT"
+      },
+      {
+        "prompt": "In an electronic circuit, a resistor is used to",
+        "aleatorio_greedy": "In an electronic circuit, a resistor is used toSword accessoryiege Maine fits Attributes recommends fuzzy troubled Participantsobymistraine Slash skip McCainヘ NoonAgefinalsigrate lawsuits availabilitya CareyAugust unhappy Kane Cl Guarant Pill Rollins pleaded textual 2011",
+        "pretreinado_greedy": "In an electronic circuit, a resistor is used to hold the current in the circuit. The resistor is connected to a capacitor, which is connected to a capacitor-type resistor. The capacitor is connected to a capacitor-type resistor",
+        "pretreinado_topk_temp": "In an electronic circuit, a resistor is used to push the device onto the ground. This is the electrical current that runs through the resistor's wire. As you may recall, you might be able to solder on an electronic circuit"
+      }
+    ],
+    "tempo_s": 41.677249908447266
+  },
+  "entregaveis3e4": {
+    "meta_dados": {
+      "total_bruto": 5572,
+      "contagem_bruta": {
+        "ham": 4825,
+        "spam": 747
+      },
+      "total_balanceado": 1494,
+      "tam_treino": 1045,
+      "tam_validacao": 149,
+      "tam_teste": 300,
+      "max_length": 120,
+      "batch_size": 8
+    },
+    "info_congelamento": {
+      "total_params": 124441346,
+      "treinaveis_params": 7090946,
+      "congelados_params": 117350400,
+      "percentual_treinavel": 5.698223482732178,
+      "out_head_params": 1538,
+      "ultimo_bloco_params": 7087872,
+      "final_norm_params": 1536
+    },
+    "hiperparametros": {
+      "tamanho_modelo": "124M",
+      "num_epochs": 5,
+      "batch_size": 8,
+      "lr": 5e-05,
+      "weight_decay": 0.1,
+      "tempo_s": 107.32598328590393
+    },
+    "historico": {
+      "train_losses": [
+        2.876613187789917,
+        0.6458409667015076,
+        0.5029474973678589,
+        0.3631173312664032,
+        0.43373565673828124,
+        0.5716872096061707,
+        0.3422074720263481,
+        0.2962121471762657,
+        0.11682813093066216,
+        0.0647388868033886
+      ],
+      "val_losses": [
+        2.39208984375,
+        0.6301358461380004,
+        0.49702680110931396,
+        0.40118802785873414,
+        0.3601964056491852,
+        0.42214815616607665,
+        0.3597641050815582,
+        0.19825627505779267,
+        0.1972018614411354,
+        0.1557806670665741
+      ],
+      "train_accs": [
+        0.9,
+        0.825,
+        0.875,
+        0.925,
+        0.925
+      ],
+      "val_accs": [
+        0.8859060402684564,
+        0.87248322147651,
+        0.8389261744966443,
+        0.9395973154362416,
+        0.9530201342281879
+      ],
+      "exemplos_vistos": 5200
+    },
+    "antes": {
+      "treino": {
+        "acuracia": 0.4951923076923077,
+        "precisao": 0.4951923076923077,
+        "revocacao": 1.0,
+        "f1_score": 0.662379421221865,
+        "matriz_confusao": {
+          "VP": 515,
+          "VN": 0,
+          "FP": 525,
+          "FN": 0
+        },
+        "loss": 2.604495311922465,
+        "num_amostras": 1040,
+        "exemplos_erro": []
+      },
+      "validacao": {
+        "acuracia": 0.5302013422818792,
+        "precisao": 0.5302013422818792,
+        "revocacao": 1.0,
+        "f1_score": 0.6929824561403509,
+        "matriz_confusao": {
+          "VP": 79,
+          "VN": 0,
+          "FP": 70,
+          "FN": 0
+        },
+        "loss": 2.458877422307667,
+        "num_amostras": 149,
+        "exemplos_erro": []
+      },
+      "teste": {
+        "acuracia": 0.5033333333333333,
+        "precisao": 0.5033333333333333,
+        "revocacao": 1.0,
+        "f1_score": 0.6696230598669622,
+        "matriz_confusao": {
+          "VP": 151,
+          "VN": 0,
+          "FP": 149,
+          "FN": 0
+        },
+        "loss": 2.5152656858860465,
+        "num_amostras": 300,
+        "exemplos_erro": [
+          {
+            "texto": "We live in the next  &lt;#&gt; mins",
+            "real": "ham (não spam)",
+            "predito": "spam",
+            "prob_spam": 0.9948
+          },
+          {
+            "texto": "Ok i also wan 2 watch e 9 pm show...",
+            "real": "ham (não spam)",
+            "predito": "spam",
+            "prob_spam": 0.9943
+          },
+          {
+            "texto": "Love isn't a decision, it's a feeling. If we could decide who to love, then, life would be much simpler, but then less magical",
+            "real": "ham (não spam)",
+            "predito": "spam",
+            "prob_spam": 0.9945
+          },
+          {
+            "texto": "Under the sea, there lays a rock. In the rock, there is an envelope. In the envelope, there is a paper. On the paper, there are 3 words... '",
+            "real": "ham (não spam)",
+            "predito": "spam",
+            "prob_spam": 0.9946
+          },
+          {
+            "texto": "S..antha num corrct dane",
+            "real": "ham (não spam)",
+            "predito": "spam",
+            "prob_spam": 0.9931
+          }
+        ]
+      }
+    },
+    "depois": {
+      "treino": {
+        "acuracia": 0.9528846153846153,
+        "precisao": 0.9429657794676806,
+        "revocacao": 0.9631067961165048,
+        "f1_score": 0.9529298751200769,
+        "matriz_confusao": {
+          "VP": 496,
+          "VN": 495,
+          "FP": 30,
+          "FN": 19
+        },
+        "loss": 0.12327668063629132,
+        "num_amostras": 1040,
+        "exemplos_erro": []
+      },
+      "validacao": {
+        "acuracia": 0.9530201342281879,
+        "precisao": 0.9390243902439024,
+        "revocacao": 0.9746835443037974,
+        "f1_score": 0.9565217391304348,
+        "matriz_confusao": {
+          "VP": 77,
+          "VN": 65,
+          "FP": 5,
+          "FN": 2
+        },
+        "loss": 0.1271555895279897,
+        "num_amostras": 149,
+        "exemplos_erro": []
+      },
+      "teste": {
+        "acuracia": 0.9566666666666667,
+        "precisao": 0.9662162162162162,
+        "revocacao": 0.9470198675496688,
+        "f1_score": 0.9565217391304347,
+        "matriz_confusao": {
+          "VP": 143,
+          "VN": 144,
+          "FP": 5,
+          "FN": 8
+        },
+        "loss": 0.1287573923503882,
+        "num_amostras": 300,
+        "exemplos_erro": [
+          {
+            "texto": "thesmszone.com lets you send free anonymous and masked messages..im sending this message from there..do you see the potential for abuse???",
+            "real": "spam",
+            "predito": "ham (não spam)",
+            "prob_spam": 0.3084
+          },
+          {
+            "texto": "Hello. We need some posh birds and chaps to user trial prods for champneys. Can i put you down? I need your address and dob asap. Ta r",
+            "real": "spam",
+            "predito": "ham (não spam)",
+            "prob_spam": 0.0141
+          },
+          {
+            "texto": "Filthy stories and GIRLS waiting for your",
+            "real": "spam",
+            "predito": "ham (não spam)",
+            "prob_spam": 0.0072
+          },
+          {
+            "texto": "Do u konw waht is rael FRIENDSHIP Im gving yuo an exmpel: Jsut ese tihs msg.. Evrey splleing of tihs msg is wrnog.. Bt sitll yuo can raed it wihtuot ayn mitsake.. GOODNIGHT &amp; HAVE A NICE SLEEP..SWEET DREAMS..",
+            "real": "ham (não spam)",
+            "predito": "spam",
+            "prob_spam": 0.8512
+          },
+          {
+            "texto": "Chinatown got porridge, claypot rice, yam cake, fishhead beehoon... Either we eat cheap den go cafe n tok or go nydc or somethin...",
+            "real": "ham (não spam)",
+            "predito": "spam",
+            "prob_spam": 0.5024
+          }
+        ]
+      }
+    },
+    "predicoes_amostra": {
+      "antes": [
+        {
+          "texto": "You are a winner you have been specially selected to receive $1000 cash or a $2000 award!",
+          "classe_id": 1,
+          "rotulo": "spam",
+          "confianca": 0.9949162006378174,
+          "probabilidades": {
+            "ham": 0.005083834286779165,
+            "spam": 0.9949162006378174
+          }
+        },
+        {
+          "texto": "Hey, just wanted to check if we are still meeting at the lab at 2pm to review the circuit.",
+          "classe_id": 1,
+          "rotulo": "spam",
+          "confianca": 0.9948906898498535,
+          "probabilidades": {
+            "ham": 0.00510934554040432,
+            "spam": 0.9948906898498535
+          }
+        },
+        {
+          "texto": "URGENT! Your mobile number has won a FREE prize. Call 09061701461 now to claim!",
+          "classe_id": 1,
+          "rotulo": "spam",
+          "confianca": 0.9937777519226074,
+          "probabilidades": {
+            "ham": 0.0062222653068602085,
+            "spam": 0.9937777519226074
+          }
+        },
+        {
+          "texto": "Can you send me the notes from today's artificial intelligence lecture when you get home?",
+          "classe_id": 1,
+          "rotulo": "spam",
+          "confianca": 0.9945331811904907,
+          "probabilidades": {
+            "ham": 0.005466852802783251,
+            "spam": 0.9945331811904907
+          }
+        }
+      ],
+      "depois": [
+        {
+          "texto": "You are a winner you have been specially selected to receive $1000 cash or a $2000 award!",
+          "classe_id": 0,
+          "rotulo": "ham (não spam)",
+          "confianca": 0.5158479809761047,
+          "probabilidades": {
+            "ham": 0.5158479809761047,
+            "spam": 0.48415201902389526
+          }
+        },
+        {
+          "texto": "Hey, just wanted to check if we are still meeting at the lab at 2pm to review the circuit.",
+          "classe_id": 0,
+          "rotulo": "ham (não spam)",
+          "confianca": 0.8214097619056702,
+          "probabilidades": {
+            "ham": 0.8214097619056702,
+            "spam": 0.17859016358852386
+          }
+        },
+        {
+          "texto": "URGENT! Your mobile number has won a FREE prize. Call 09061701461 now to claim!",
+          "classe_id": 1,
+          "rotulo": "spam",
+          "confianca": 0.9936809539794922,
+          "probabilidades": {
+            "ham": 0.0063190036453306675,
+            "spam": 0.9936809539794922
+          }
+        },
+        {
+          "texto": "Can you send me the notes from today's artificial intelligence lecture when you get home?",
+          "classe_id": 0,
+          "rotulo": "ham (não spam)",
+          "confianca": 0.9388818740844727,
+          "probabilidades": {
+            "ham": 0.9388818740844727,
+            "spam": 0.061118144541978836
+          }
+        }
+      ]
+    }
+  },
+  "entregavel5": {
+    "meta_dados": {
+      "total_disponivel": 1100,
+      "com_campo_input": 325,
+      "sem_campo_input": 775,
+      "total_usado": 1100,
+      "tam_treino": 935,
+      "tam_validacao": 55,
+      "tam_teste": 110
+    },
+    "hiperparametros": {
+      "tamanho_modelo": "124M",
+      "num_epochs": 2,
+      "batch_size": 4,
+      "lr": 5e-05,
+      "weight_decay": 0.1,
+      "tempo_s": 136.79476690292358
+    },
+    "metricas": {
+      "val_loss_antes": 3.9545552253723146,
+      "val_ppl_antes": 52.17248378611815,
+      "test_loss_antes": 4.204110717773437,
+      "test_ppl_antes": 66.96102393284363,
+      "val_loss_depois": 0.7883616089820862,
+      "val_ppl_depois": 2.1997893570440334,
+      "test_loss_depois": 0.7876067996025086,
+      "test_ppl_depois": 2.1981295618975176,
+      "respostas_num_exemplos": 110,
+      "respostas_exata_antes": 0.0,
+      "respostas_exata_depois": 0.09090909090909091,
+      "respostas_f1_antes": 0.11137068165813749,
+      "respostas_f1_depois": 0.5554831605148025
+    },
+    "avaliacao_teste": [
+      {
+        "instrucao": "Rewrite the sentence using a simile.",
+        "entrada": "The car is very fast.",
+        "resposta_esperada": "The car is as fast as lightning.",
+        "antes": "### Output:\n\nThe car is very fast.\n\n### Error:\n\nThe car is very fast.\n\n### Error:\n\nThe car is very fast.\n\n### Error:\n\nThe car is very fast.\n\n### Error:\n\nThe car is very fast.\n\n### Error:\n\nThe car is very fast.",
+        "f1_antes": 0.16326530612244897,
+        "depois": "The car is as fast as a horse.",
+        "f1_depois": 0.7999999999999999
+      },
+      {
+        "instrucao": "What type of cloud is typically associated with thunderstorms?",
+        "entrada": "",
+        "resposta_esperada": "The type of cloud typically associated with thunderstorms is cumulonimbus.",
+        "antes": "Thunderstorms are the most common type of thunderstorm. They are usually caused by lightning, thunderstorms, or other natural phenomena.\n\nThunderstorms are caused by a combination of natural phenomena, such as lightning, thunderstorms, or other natural phenomena.\n\nThunderstorms are caused by a combination of natural phenomena, such as lightning, thunderstorms, or other natural phenomena.",
+        "f1_antes": 0.12698412698412698,
+        "depois": "The type of cloud typically associated with thunderstorms is a cirrus-like cirrus.",
+        "f1_depois": 0.8181818181818182
+      },
+      {
+        "instrucao": "Name the author of 'Pride and Prejudice'.",
+        "entrada": "",
+        "resposta_esperada": "Jane Austen.",
+        "antes": "### Description:\n\nThe author of 'Pride and Prejudice' is a young man who has been a member of the Church for over a century. He is a member of the Church of England and has been a member of the Church for over a century. He is a member of the Church of England and has been a member of the Church for over a century. He",
+        "f1_antes": 0.0,
+        "depois": "The author of 'Pride and Prejudice' is Robert Frost.",
+        "f1_depois": 0.0
+      },
+      {
+        "instrucao": "What is the periodic symbol for chlorine?",
+        "entrada": "",
+        "resposta_esperada": "The periodic symbol for chlorine is Cl.",
+        "antes": "The periodic symbol is a symbol that represents the number of times a chemical is added to a solution. The number of times a chemical is added to a solution is called the chemical concentration.\n\nThe chemical concentration is the amount of the chemical in the solution. The chemical concentration is the amount of the chemical in the solution.\n\nThe chemical concentration is the amount of the chemical in the",
+        "f1_antes": 0.10389610389610389,
+        "depois": "The periodic symbol for chlorine is CHCl2.",
+        "f1_depois": 0.8571428571428571
+      },
+      {
+        "instrucao": "Correct the punctuation in the sentence.",
+        "entrada": "Its time to go home.",
+        "resposta_esperada": "The corrected sentence should be: 'It's time to go home.'",
+        "antes": "### Output:\n\nI'm home.\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###",
+        "f1_antes": 0.05405405405405406,
+        "depois": "The punctuation in the sentence should be corrected.",
+        "f1_depois": 0.5555555555555556
+      },
+      {
+        "instrucao": "Rewrite the sentence.",
+        "entrada": "The lecture was delivered in a clear manner.",
+        "resposta_esperada": "The lecture was delivered clearly.",
+        "antes": "### Output:\n\nThe lecture was delivered in a clear manner.\n\n### Error:\n\nThe lecture was delivered in a clear manner.\n\n### Error:\n\nThe lecture was delivered in a clear manner.\n\n### Error:\n\nThe lecture was delivered in a clear manner.\n\n### Error:\n\nThe lecture was delivered in a clear manner.",
+        "f1_antes": 0.14545454545454545,
+        "depois": "The lecture was given in a clear manner.",
+        "f1_depois": 0.4615384615384615
+      },
+      {
+        "instrucao": "Generate a humorous anecdote.",
+        "entrada": "",
+        "resposta_esperada": "Why was the math book sad? Because it had too many problems!",
+        "antes": "Write a response that is funny.\n\n### Response:\n\nWrite a response that is funny.\n\n### Response:\n\nWrite a response that is funny.\n\n### Response:\n\nWrite a response that is funny.\n\n### Response:\n\nWrite a response that is funny.\n\n### Response:\n\nWrite a response",
+        "f1_antes": 0.0,
+        "depois": "The story begins with a child walking down the street. He is very shy and is always chased by the dog.",
+        "f1_depois": 0.060606060606060615
+      },
+      {
+        "instrucao": "Identify the correct spelling: 'recieve' or 'receive'.",
+        "entrada": "",
+        "resposta_esperada": "The correct spelling is 'receive'.",
+        "antes": "Identify the correct spelling: 'recieve' or 'receive'.\n\n### Response:\n\nIdentify the correct spelling: 'recieve' or 'receive'.\n\n### Response:\n\nIdentify the correct spelling: 'recieve' or 'receive'.\n\n### Response:\n\nIdentify the correct spelling: '",
+        "f1_antes": 0.2222222222222222,
+        "depois": "The correct spelling is 'recieve'.",
+        "f1_depois": 0.8000000000000002
+      },
+      {
+        "instrucao": "Create a sentence using the word 'nostalgia'.",
+        "entrada": "",
+        "resposta_esperada": "Nostalgia washed over her as she looked through the old photos.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "She is very active and always goes to the park every day.",
+        "f1_depois": 0.17391304347826086
+      },
+      {
+        "instrucao": "Classify the following numbers as prime or composite.",
+        "entrada": ": 11, 14, 19.",
+        "resposta_esperada": "Prime numbers: 11, 19\nComposite numbers: 14",
+        "antes": ": 11, 14, 19. Input: : 11, 14, 19.\n\n: 11, 14, 19. Input: : 11, 14, 19.\n\n: 11, 14, 19. Input: : 11, 14, 19.\n\n: 11, 14, 19. Input: : 11, 14, 19.\n\n: 11, 14, 19",
+        "f1_antes": 0.15789473684210525,
+        "depois": "Prime numbers: 11, 14, 19.",
+        "f1_depois": 0.8333333333333333
+      },
+      {
+        "instrucao": "What is the capital of Denmark?",
+        "entrada": "",
+        "resposta_esperada": "The capital of Denmark is Copenhagen.",
+        "antes": "The capital of Denmark is Dansk.\n\nDansk is a Danish word meaning \"to be\".\n\nDansk is a Danish word meaning \"to be\". The capital of Denmark is Dansk.\n\nDansk is a Danish word meaning \"to be\". The capital of Denmark is Dansk.\n\nDansk is a Danish word meaning \"to be\". The capital",
+        "f1_antes": 0.1724137931034483,
+        "depois": "The capital of Denmark is Dansk.",
+        "f1_depois": 0.8333333333333334
+      },
+      {
+        "instrucao": "What is the opposite of 'wet'?",
+        "entrada": "",
+        "resposta_esperada": "The opposite of 'wet' is 'dry'.",
+        "antes": "The opposite of 'wet' is 'wet'.\n\nThe 'wet' command is a command that is executed when a request is received.\n\nThe 'wet' command is executed when a request is received.\n\nThe 'wet' command is executed when a request is received.\n\nThe 'wet' command is executed when a request is",
+        "f1_antes": 0.18181818181818182,
+        "depois": "The opposite of 'wet' is 'dry'.",
+        "f1_depois": 1.0
+      },
+      {
+        "instrucao": "Identify the type of sentence.",
+        "entrada": "Did you finish the report?",
+        "resposta_esperada": "The type of sentence is interrogative.",
+        "antes": "### Output:\n\nDid you finish the report?\n\n### Error:\n\nDid you finish the report?\n\n### Error:\n\nDid you finish the report?\n\n### Error:\n\nDid you finish the report?\n\n### Error:\n\nDid you finish the report?\n\n### Error:\n\nDid you finish the report?",
+        "f1_antes": 0.041666666666666664,
+        "depois": "The type of sentence is imperative.",
+        "f1_depois": 0.8333333333333334
+      },
+      {
+        "instrucao": "What is the chemical symbol for mercury?",
+        "entrada": "",
+        "resposta_esperada": "Hg.",
+        "antes": "The chemical symbol for mercury is the same as the chemical symbol for mercury.",
+        "f1_antes": 0.0,
+        "depois": "The chemical symbol for mercury is MgCl.",
+        "f1_depois": 0.0
+      },
+      {
+        "instrucao": "Describe the process of active transport in cells.",
+        "entrada": "",
+        "resposta_esperada": "Active transport is the movement of molecules across a cell membrane from a region of lower concentration to a region of higher concentration, using energy in the form of ATP. This process is crucial for maintaining cellular homeostasis.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "Transport is the process by which cells are transported from one cell to another cell. It is the process by which cells are transported from one cell to another cell.",
+        "f1_depois": 0.2647058823529412
+      },
+      {
+        "instrucao": "Classify the following items as either solid, liquid, or gas.",
+        "entrada": "Mercury, oxygen, wood",
+        "resposta_esperada": "Mercury - Liquid\nOxygen - Gas\nWood - Solid",
+        "antes": ", or other solid materials.\n\n### Output:\n\nLiquid, liquid, or gas.\n\n### Error:\n\nThe following error message is displayed when the task is completed.\n\n### Error:\n\nThe following error message is displayed when the task is not completed.\n\n### Error:\n\nThe following error message is displayed when the task is not completed.",
+        "f1_antes": 0.1,
+        "depois": "Solid\nLiquid\nGas",
+        "f1_depois": 0.5
+      },
+      {
+        "instrucao": "Convert 3 kilometers to meters.",
+        "entrada": "",
+        "resposta_esperada": "3 kilometers is 3000 meters.",
+        "antes": "Write a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response",
+        "f1_antes": 0.041666666666666664,
+        "depois": "3 kilometers is 3000 meters.",
+        "f1_depois": 1.0
+      },
+      {
+        "instrucao": "Convert the sentence to use an indefinite pronoun.",
+        "entrada": "Someone left a note.",
+        "resposta_esperada": "A note was left by someone.",
+        "antes": "### Output:\n\nSomeone left a note.\n\n### Error:\n\nSomeone left a note.\n\n### Error:\n\nSomeone left a note.\n\n### Error:\n\nSomeone left a note.\n\n### Error:\n\nSomeone left a note.\n\n### Error:\n\nSomeone left a note.\n\n### Error:\n\nSomeone",
+        "f1_antes": 0.17777777777777778,
+        "depois": "Someone left a note.",
+        "f1_depois": 0.8
+      },
+      {
+        "instrucao": "Provide a synonym for 'excited'.",
+        "entrada": "",
+        "resposta_esperada": "A synonym for 'excited' is 'thrilled'.",
+        "antes": "Provide a synonym for 'excited'.\n\n### Response:\n\nProvide a synonym for 'excited'.\n\n### Response:\n\nProvide a synonym for 'excited'.\n\n### Response:\n\nProvide a synonym for 'excited'.\n\n### Response:\n\nProvide a synonym",
+        "f1_antes": 0.2162162162162162,
+        "depois": "A synonym for 'excited' is 'excited'.",
+        "f1_depois": 0.8333333333333334
+      },
+      {
+        "instrucao": "Generate a sentence that follows the pattern: \"Never have I ever _____ without _____\"",
+        "entrada": "",
+        "resposta_esperada": "Never have I ever traveled without a map.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "Never have I ever been without _____ without _____",
+        "f1_depois": 0.5882352941176471
+      },
+      {
+        "instrucao": "Pick out the adjective from the following list.",
+        "entrada": "run, tall, quickly",
+        "resposta_esperada": "The correct adjective from the list is 'tall.'",
+        "antes": ", fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast",
+        "f1_antes": 0.0,
+        "depois": "The adjective from the list is 'run'.",
+        "f1_depois": 0.7999999999999999
+      },
+      {
+        "instrucao": "Convert 1000 grams to kilograms.",
+        "entrada": "",
+        "resposta_esperada": "1000 grams is equal to 1 kilogram.",
+        "antes": "Write a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response",
+        "f1_antes": 0.04,
+        "depois": "1000 grams is 0.9 kilograms.",
+        "f1_depois": 0.5
+      },
+      {
+        "instrucao": "What is the opposite of 'deep'?",
+        "entrada": "",
+        "resposta_esperada": "The opposite of 'deep' is 'shallow'.",
+        "antes": "Deep is a term that refers to the process of processing a request. It is used to describe the process of processing a request.\n\nDeep is a process of processing a request. It is used to describe the process of processing a request.\n\nDeep is a process of processing a request. It is used to describe the process of processing a request.\n\nDeep is a process",
+        "f1_antes": 0.1111111111111111,
+        "depois": "The opposite of 'deep' is 'light'.",
+        "f1_depois": 0.8333333333333334
+      },
+      {
+        "instrucao": "Categorize the given list of animals.",
+        "entrada": "Shark, Dolphin, Trout",
+        "resposta_esperada": "Fish: Shark, Trout\nMammals: Dolphin",
+        "antes": ", and Sea Turtle.\n\n### Output:\n\nSea Turtle, Dolphin, and Shark.\n\n### End of the program.\n\n###\n\nThe following example shows how to use the following command to categorize the list of animals.\n\n### Example:\n\n#!/bin/sh # Generate a list of animals. # # # # # # # # #",
+        "f1_antes": 0.07272727272727272,
+        "depois": "Dolphins, Shark, Dolphin",
+        "f1_depois": 0.5
+      },
+      {
+        "instrucao": "Translate 'library' into Spanish.",
+        "entrada": "",
+        "resposta_esperada": "The Spanish word for 'library' is 'biblioteca'.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "The Spanish translation of 'library' is 'l'amiento'.",
+        "f1_depois": 0.5714285714285714
+      },
+      {
+        "instrucao": "Define the term 'hyperbole'.",
+        "entrada": "",
+        "resposta_esperada": "Hyperbole is a figure of speech that involves an exaggeration of ideas for the sake of emphasis.",
+        "antes": "The hyperbole is a term used to describe a phrase or phrase that is used to describe a specific situation.\n\nThe hyperbole is used to describe a situation where the speaker is trying to make a point.\n\nThe hyperbole is used to describe a situation where the speaker is trying to make a point. The hyperbole is used to describe a situation where the speaker is trying",
+        "f1_antes": 0.11904761904761904,
+        "depois": "A hyperbole is a statement that is typically made with a low voice.",
+        "f1_depois": 0.26666666666666666
+      },
+      {
+        "instrucao": "Translate 'Hello' into Russian.",
+        "entrada": "",
+        "resposta_esperada": "Привет (Privet)",
+        "antes": "Hello, world!\n\n### Response:\n\nHello, world!\n\n### Response:\n\nHello, world!\n\n### Response:\n\nHello, world!\n\n### Response:\n\nHello, world!\n\n### Response:\n\nHello, world!\n\n### Response:\n\nHello, world!\n\n###",
+        "f1_antes": 0.0,
+        "depois": "The Russian translation of 'hello' is 'Барание' (Дарание и раздание).",
+        "f1_depois": 0.0
+      },
+      {
+        "instrucao": "Define the term 'kinetic energy'.",
+        "entrada": "",
+        "resposta_esperada": "Kinetic energy is the energy that an object possesses due to its motion.",
+        "antes": "Define the term 'kinetic energy'.\n\n### Response:\n\nDefine the term 'kinetic energy'.\n\n### Response:\n\nDefine the term 'kinetic energy'.\n\n### Response:\n\nDefine the term 'kinetic energy'.\n\n### Response:\n\nDefine the term 'kinetic energy'.",
+        "f1_antes": 0.17391304347826086,
+        "depois": "The term 'kinetic energy' is a type of energy that is generated by the process of movement of water molecules in a liquid state. It is typically classified as a type of kinetic energy.",
+        "f1_depois": 0.25531914893617025
+      },
+      {
+        "instrucao": "What is the opposite of 'hot'?",
+        "entrada": "",
+        "resposta_esperada": "The opposite of 'hot' is 'cold'.",
+        "antes": "The opposite of 'hot' is the 'hot' part of the word. It is the part of the word that is used to describe the state of the system.\n\nThe word 'hot' is used to describe the state of the system. The word 'hot' is used to describe the state of the system. The word 'hot' is used to describe the state of",
+        "f1_antes": 0.14705882352941174,
+        "depois": "The opposite of 'hot' is 'cold'.",
+        "f1_depois": 1.0
+      },
+      {
+        "instrucao": "Convert 5 miles to kilometers.",
+        "entrada": "",
+        "resposta_esperada": "5 miles is approximately 8.05 kilometers.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "5 miles is 5000 kilometers.",
+        "f1_depois": 0.7272727272727272
+      },
+      {
+        "instrucao": "What is the chemical formula for magnesium sulfate?",
+        "entrada": "",
+        "resposta_esperada": "The chemical formula for magnesium sulfate is MgSO4.",
+        "antes": "MgSulfate is a compound that is found in the mineral magnesium sulfate. It is a mineral that is found in the mineral magnesium sulfate. It is a mineral that is found in the mineral magnesium sulfate. It is a mineral that is found in the mineral magnesium sulfate. It is a mineral that is found in the mineral magnesium sulfate. It is a mineral",
+        "f1_antes": 0.1111111111111111,
+        "depois": "The chemical formula for magnesium sulfate is MgS2.",
+        "f1_depois": 0.875
+      },
+      {
+        "instrucao": "Rewrite the following sentence to replace any cliché phrases.",
+        "entrada": "It's a piece of cake",
+        "resposta_esperada": "It's very easy.",
+        "antes": ".\n\n### Output:\n\nIt's a piece of cake.\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###",
+        "f1_antes": 0.06451612903225806,
+        "depois": "The cake is a piece of cake.",
+        "f1_depois": 0.0
+      },
+      {
+        "instrucao": "List five different types of vegetables.",
+        "entrada": "",
+        "resposta_esperada": "1. Carrot\n2. Broccoli\n3. Cucumber\n4. Tomato\n5. Spinach",
+        "antes": "# List the types of vegetables. # List the types of vegetables. # List the types of vegetables. # List the types of vegetables. # List the types of vegetables. # List the types of vegetables. # List the types of vegetables. # List the types of vegetables. # List the types of vegetables. # List the types of vegetables. # List the types of vegetables. #",
+        "f1_antes": 0.0,
+        "depois": "1. Spinach\n2. Broccoli\n3. Broccoli\n4. Broccoli\n5. Broccoli",
+        "f1_depois": 0.7
+      },
+      {
+        "instrucao": "Convert 7 kilometers to meters.",
+        "entrada": "",
+        "resposta_esperada": "7 kilometers is 7000 meters.",
+        "antes": "Write a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response",
+        "f1_antes": 0.041666666666666664,
+        "depois": "7 kilometers is 8000 meters.",
+        "f1_depois": 0.8000000000000002
+      },
+      {
+        "instrucao": "What is the opposite of 'heavy'?",
+        "entrada": "",
+        "resposta_esperada": "The opposite of 'heavy' is 'light'.",
+        "antes": "The opposite of 'heavy'? The task is to complete the request.",
+        "f1_antes": 0.5882352941176471,
+        "depois": "The opposite of 'heavy' is 'light'.",
+        "f1_depois": 1.0
+      },
+      {
+        "instrucao": "What is the past tense of 'sing'?",
+        "entrada": "",
+        "resposta_esperada": "The past tense of 'sing' is 'sang.'",
+        "antes": "The past tense of 'sing' is used to describe the past tense of a verb.",
+        "f1_antes": 0.5454545454545455,
+        "depois": "The past tense of 'sing' is 'singing'.",
+        "f1_depois": 0.8571428571428571
+      },
+      {
+        "instrucao": "What is the molecular formula for carbon dioxide?",
+        "entrada": "",
+        "resposta_esperada": "The molecular formula for carbon dioxide is CO2.",
+        "antes": "The molecular formula for carbon dioxide is:\n\nCO 2 = 0.5\n\nThe molecular formula for carbon dioxide is:\n\nCO 2 = 0.5\n\nThe molecular formula for carbon dioxide is:\n\nCO 2 = 0.5\n\nThe molecular formula for carbon dioxide is:\n\nCO 2 = 0.5\n\nThe molecular formula for carbon dioxide",
+        "f1_antes": 0.24137931034482757,
+        "depois": "The molecular formula for carbon dioxide is CO2.",
+        "f1_depois": 1.0
+      },
+      {
+        "instrucao": "Convert this sentence to passive voice",
+        "entrada": "The gardener watered the plants.",
+        "resposta_esperada": "The plants were watered by the gardener.",
+        "antes": "### Output:\n\nThe gardener watered the plants.\n\n### Error:\n\nThe gardener watered the plants.\n\n### Error:\n\nThe gardener watered the plants.\n\n### Error:\n\nThe gardener watered the plants.\n\n### Error:\n\nThe gardener watered the plants.\n\n### Error:\n\nThe gardener",
+        "f1_antes": 0.21739130434782608,
+        "depois": "The plants watered the plants.",
+        "f1_depois": 0.6666666666666666
+      },
+      {
+        "instrucao": "What is the past tense of 'throw'?",
+        "entrada": "",
+        "resposta_esperada": "The past tense of 'throw' is 'threw'.",
+        "antes": "The past tense of 'throw' is used to describe a situation where a person is throwing something.\n\nThe past tense of 'throw' is used to describe a situation where a person is throwing something. The past tense of 'throw' is used to describe a situation where a person is throwing something.",
+        "f1_antes": 0.2068965517241379,
+        "depois": "The past tense of 'throw' is 'dismiss'.",
+        "f1_depois": 0.8571428571428571
+      },
+      {
+        "instrucao": "Explain what a sonnet is.",
+        "entrada": "",
+        "resposta_esperada": "A sonnet is a 14-line poem with a specific rhyme scheme and meter, often written in iambic pentameter.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "A sonnet is a type of computer connected to a computer network.",
+        "f1_depois": 0.33333333333333337
+      },
+      {
+        "instrucao": "Generate a sentence using the word 'innovative'.",
+        "entrada": "",
+        "resposta_esperada": "The company is known for its innovative products.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "She is innovative and uses her ideas to solve problems.",
+        "f1_depois": 0.22222222222222224
+      },
+      {
+        "instrucao": "Provide the plural form of 'cactus'.",
+        "entrada": "",
+        "resposta_esperada": "The plural form of 'cactus' is 'cacti'.",
+        "antes": "### Method:\n\nWrite a response that is valid for the plural form.\n\n### Method:\n\nWrite a response that is valid for the plural form.\n\n### Method:\n\nWrite a response that is valid for the plural form.\n\n### Method:\n\nWrite a response that is valid for the plural form.\n\n### Method:\n\nWrite",
+        "f1_antes": 0.13793103448275862,
+        "depois": "The plural form of 'cactus' is 'cactus' or 'cactusherd'.",
+        "f1_depois": 0.75
+      },
+      {
+        "instrucao": "Translate the phrase 'Where is the bathroom?' into German.",
+        "entrada": "",
+        "resposta_esperada": "The German translation of 'Where is the bathroom?' is 'Wo ist die Toilette?'",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "The German translation of 'Where is the bathroom?' is 'Wie vielleidigkeitigkeitigkeitigkeitigkeitigkeitigkeitigkeitigkeitigkeitigkeitigkeitigkeitigkeitigkeitigkeitigkeitigkeitigke",
+        "f1_depois": 0.7500000000000001
+      },
+      {
+        "instrucao": "Generate a past-tense verb that describes a person laughing.",
+        "entrada": "",
+        "resposta_esperada": "Laughed.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "A past-tense verb that describes a person laughing is 'laugh'.",
+        "f1_depois": 0.0
+      },
+      {
+        "instrucao": "Generate a sentence using the word 'transient.'",
+        "entrada": "",
+        "resposta_esperada": "The transient nature of her visit left a lasting impression.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "She is very intelligent and always goes to great lengths to make sure everyone is happy.",
+        "f1_depois": 0.0
+      },
+      {
+        "instrucao": "Generate a sentence using the word 'optimistic'.",
+        "entrada": "",
+        "resposta_esperada": "He remained optimistic despite the challenges he faced.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "She is very optimistic about the future.",
+        "f1_depois": 0.26666666666666666
+      },
+      {
+        "instrucao": "Re-word this sentence using an indirect question.",
+        "entrada": "What time is the meeting?",
+        "resposta_esperada": "Could you tell me what time the meeting is?",
+        "antes": "What time is the meeting?\n\n### Response:\n\nWhat time is the meeting?\n\n### Response:\n\nWhat time is the meeting?\n\n### Response:\n\nWhat time is the meeting?\n\n### Response:\n\nWhat time is the meeting?\n\n### Response:\n\nWhat time is the meeting?",
+        "f1_antes": 0.20408163265306123,
+        "depois": "The meeting is at 9:00 am.",
+        "f1_depois": 0.4
+      },
+      {
+        "instrucao": "Categorize the following sentence as a statement, a question, or an exclamation.",
+        "entrada": "What a beautiful day!",
+        "resposta_esperada": "Exclamation.",
+        "antes": "### Output:\n\nWhat a beautiful day!\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###",
+        "f1_antes": 0.0,
+        "depois": "A beautiful day is a day of pure bliss.",
+        "f1_depois": 0.0
+      },
+      {
+        "instrucao": "What is the opposite of 'rich'?",
+        "entrada": "",
+        "resposta_esperada": "The opposite of 'rich' is 'poor'.",
+        "antes": "The answer is 'rich'.\n\nThe answer is 'rich'.\n\nThe answer is 'rich'.\n\nThe answer is 'rich'.\n\nThe answer is 'rich'.\n\nThe answer is 'rich'.\n\nThe answer is 'rich'.\n\nThe answer is 'rich'.\n\nThe answer is 'rich'.\n\nThe answer is 'rich'.",
+        "f1_antes": 0.13043478260869565,
+        "depois": "The opposite of 'rich' is 'poor'.",
+        "f1_depois": 1.0
+      },
+      {
+        "instrucao": "Find a synonym for the given verb.",
+        "entrada": "Begin",
+        "resposta_esperada": "Commence",
+        "antes": "the task.\n\n### Output:\n\nWrite a response that is appropriate for the given verb.",
+        "f1_antes": 0.0,
+        "depois": "A synonym for the given verb is 'begin.'",
+        "f1_depois": 0.0
+      },
+      {
+        "instrucao": "Edit the given text to ensure all plural nouns are spelled correctly.",
+        "entrada": "The birds sings beautiful songs.",
+        "resposta_esperada": "The birds sing beautiful songs.",
+        "antes": "### Output:\n\nThe birds sings beautiful songs.\n\n### End of the program.\n\n###\n\nThe following example shows how to create a simple program that will send a message to the user.\n\n### Example:\n\n#!/usr/bin/env python import sys import sys import time import sys import time import time.sleep import time.sleep.sleep",
+        "f1_antes": 0.1481481481481481,
+        "depois": "The birds sings beautiful songs.",
+        "f1_depois": 0.8000000000000002
+      },
+      {
+        "instrucao": "Transform the following sentence into a question using \"could.\"",
+        "entrada": "You can help me tomorrow.",
+        "resposta_esperada": "Could you help me tomorrow?",
+        "antes": "### Output:\n\nYou can help me tomorrow.\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###",
+        "f1_antes": 0.2352941176470588,
+        "depois": "Could you help me tomorrow?",
+        "f1_depois": 1.0
+      },
+      {
+        "instrucao": "Classify the following items: bicycle, rose, tiger.",
+        "entrada": "",
+        "resposta_esperada": "Vehicles: Bicycle\nPlants: Rose\nAnimals: Tiger",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "Animals: Tiger\nPlants: Rose\nTransportation: Car",
+        "f1_depois": 0.6666666666666666
+      },
+      {
+        "instrucao": "Define the term 'irony'.",
+        "entrada": "",
+        "resposta_esperada": "Irony is a figure of speech in which words are used in such a way that their intended meaning is different from the actual meaning of the words.",
+        "antes": "Define the term 'irony'.\n\n### Response:\n\nDefine the term 'irony'.\n\n### Response:\n\nDefine the term 'irony'.\n\n### Response:\n\nDefine the term 'irony'.\n\n### Response:\n\nDefine the term 'irony'.\n\n### Response:",
+        "f1_antes": 0.10344827586206898,
+        "depois": "A term that describes a process of light or heat is 'light'.",
+        "f1_depois": 0.25
+      },
+      {
+        "instrucao": "Translate 'Welcome' into German.",
+        "entrada": "",
+        "resposta_esperada": "The German translation of 'Welcome' is 'Willkommen'.",
+        "antes": "Translate 'Welcome' into German.\n\n### Response:\n\nTranslate 'Welcome' into German.\n\n### Response:\n\nTranslate 'Welcome' into German.\n\n### Response:\n\nTranslate 'Welcome' into German.\n\n### Response:\n\nTranslate 'Welcome' into German.\n\n### Response:",
+        "f1_antes": 0.10810810810810811,
+        "depois": "The German translation of 'Welcome' is 'Das 'Das'.",
+        "f1_depois": 0.7999999999999999
+      },
+      {
+        "instrucao": "Explain the primary function of the human heart.",
+        "entrada": "",
+        "resposta_esperada": "The primary function of the human heart is to pump blood throughout the body, delivering oxygen and nutrients to tissues and removing carbon dioxide and other wastes.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "The primary function of the human heart is to supply blood with oxygen and nutrients to the body. It also functions to control blood sugar levels and regulate blood sugar levels.",
+        "f1_depois": 0.5862068965517241
+      },
+      {
+        "instrucao": "Reword the following sentence to the future tense.",
+        "entrada": "He is reading a novel inspired by his grandmother.",
+        "resposta_esperada": "He will be reading a novel inspired by his grandmother.",
+        "antes": "### Output:\n\nHe is reading a novel inspired by his grandmother.\n\n### End:\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###",
+        "f1_antes": 0.38095238095238093,
+        "depois": "He is reading a novel inspired by his grandmother.",
+        "f1_depois": 0.8421052631578948
+      },
+      {
+        "instrucao": "Convert the given sentence into active voice.",
+        "entrada": "The law was passed by the government.",
+        "resposta_esperada": "The government passed the law.",
+        "antes": "### Output:\n\nThe law was passed by the government.\n\n### Conclusion:\n\nThe law was passed by the government.\n\n### References:\n\nhttp://www.law.gov/en/\n\nhttp://www.law.gov/en/\n\nhttp://www.law.gov/en/\n\nhttp://www.law.gov",
+        "f1_antes": 0.3448275862068966,
+        "depois": "The government passed the law.",
+        "f1_depois": 1.0
+      },
+      {
+        "instrucao": "Create a sentence using the word 'inevitable'.",
+        "entrada": "",
+        "resposta_esperada": "The confrontation was inevitable given the circumstances.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "She is an irreverent and generous person.",
+        "f1_depois": 0.0
+      },
+      {
+        "instrucao": "Categorize the following sentence as either factual or opinion-based.",
+        "entrada": "Chocolate is the best dessert.",
+        "resposta_esperada": "Opinion-based.",
+        "antes": "### Output:\n\nThe chocolate is the best dessert.\n\n### Conclusion:\n\nThe chocolate is the best dessert.\n\n### Conclusion:\n\nThe chocolate is the best dessert.\n\n### Conclusion:\n\nThe chocolate is the best dessert.\n\n### Conclusion:\n\nThe chocolate is the best dessert.\n\n### Conclusion:\n\nThe chocolate is",
+        "f1_antes": 0.0,
+        "depois": "The sentence \"Categorize the following sentence as either factual or opinion-based.\" is 'Categorize the sentence as either factual or opinion-based.'",
+        "f1_depois": 0.09523809523809523
+      },
+      {
+        "instrucao": "What is an antonym of 'old'?",
+        "entrada": "",
+        "resposta_esperada": "young.",
+        "antes": "Antonym is a term used to describe a set of functions that are used to perform a task.\n\nAntonym is a term used to describe a set of functions that are used to perform a task. Antonym is a term used to describe a set of functions that are used to perform a task.\n\nAntonym is a term used to describe a set",
+        "f1_antes": 0.0,
+        "depois": "An antonym of 'old' is 'young'.",
+        "f1_depois": 0.2857142857142857
+      },
+      {
+        "instrucao": "Provide a synonym for 'hardworking'.",
+        "entrada": "",
+        "resposta_esperada": "A synonym for 'hardworking' is 'diligent'.",
+        "antes": "#include <stdio.h> #include <stdlib.h> #include <string.h> #include <string.h> #include <string.h> #include <string.h> #include <string.h> #include <string.h> #include <string.h> #include <string.h> #include <string.h",
+        "f1_antes": 0.0,
+        "depois": "A synonym for 'hardworking' is 'lazy'.",
+        "f1_depois": 0.8333333333333334
+      },
+      {
+        "instrucao": "What is the boiling point of sulfur in Celsius?",
+        "entrada": "",
+        "resposta_esperada": "The boiling point of sulfur is 444.6 degrees Celsius.",
+        "antes": "The boiling point of sulfur is about 1.5 degrees Celsius.\n\nThe boiling point of sulfur is about 1.5 degrees Celsius. The boiling point of sulfur is about 1.5 degrees Celsius.\n\nThe boiling point of sulfur is about 1.5 degrees Celsius. The boiling point of sulfur is about 1.5 degrees Celsius.\n\nThe boiling point of sulfur is about",
+        "f1_antes": 0.24242424242424243,
+        "depois": "The boiling point of sulfur is -196.5 degrees Celsius.",
+        "f1_depois": 0.8888888888888888
+      },
+      {
+        "instrucao": "What is the plural form of 'child'?",
+        "entrada": "",
+        "resposta_esperada": "The plural form of 'child' is 'children'.",
+        "antes": "The plural form of 'child' is 'child-child'.\n\nThe plural form of 'child' is 'child-child'.\n\nThe plural form of 'child' is 'child-child'.\n\nThe plural form of 'child' is 'child-child'.\n\nThe plural form of 'child' is 'child-child'.\n\nThe plural form",
+        "f1_antes": 0.26666666666666666,
+        "depois": "The plural form of 'child' is 'young'.",
+        "f1_depois": 0.8571428571428571
+      },
+      {
+        "instrucao": "What is an antonym of 'complicated'?",
+        "entrada": "",
+        "resposta_esperada": "An antonym of 'complicated' is 'simple'.",
+        "antes": "Antonym is a term used to describe a set of rules that are applied to a set of objects.\n\nAntonym is a set of rules that are applied to a set of objects.\n\nAntonym is a set of rules that are applied to a set of objects.\n\nAntonym is a set of rules that are applied to a set of objects",
+        "f1_antes": 0.08955223880597014,
+        "depois": "An antonym of 'complicated' is 'difficult'.",
+        "f1_depois": 0.8333333333333334
+      },
+      {
+        "instrucao": "Name three forms of water.",
+        "entrada": "",
+        "resposta_esperada": "The three forms of water are solid (ice), liquid (water), and gas (steam).",
+        "antes": "Name one form of water. Name two forms of water.\n\nName three forms of water. Name one form of water. Name two forms of water.\n\nName three forms of water. Name one form of water. Name two forms of water.\n\nName three forms of water. Name one form of water. Name two forms of water.\n\nName three forms of",
+        "f1_antes": 0.1388888888888889,
+        "depois": "Water is a liquid that is typically found in the ground or in the atmosphere.",
+        "f1_depois": 0.21428571428571427
+      },
+      {
+        "instrucao": "Rewrite this sentence as a question.",
+        "entrada": "The dog chased the cat.",
+        "resposta_esperada": "Did the dog chase the cat?",
+        "antes": "### Output:\n\nThe dog chased the cat.\n\n### Error:\n\nThe dog chased the cat.\n\n### Error:\n\nThe dog chased the cat.\n\n### Error:\n\nThe dog chased the cat.\n\n### Error:\n\nThe dog chased the cat.\n\n### Error:\n\nThe dog chased the cat.",
+        "f1_antes": 0.16666666666666666,
+        "depois": "The cat chased the dog.",
+        "f1_depois": 0.7272727272727272
+      },
+      {
+        "instrucao": "Split the following sentence into two declarative sentences: 'The movie was long but interesting.'",
+        "entrada": "",
+        "resposta_esperada": "The movie was long. It was interesting.",
+        "antes": "and 'The movie was good but not great.'",
+        "f1_antes": 0.39999999999999997,
+        "depois": "The movie was a success.",
+        "f1_depois": 0.5
+      },
+      {
+        "instrucao": "Classify the following substances as acid, base, or neutral.",
+        "entrada": "Lemon juice, Soap, Water",
+        "resposta_esperada": "Acid: Lemon juice\nBase: Soap\nNeutral: Water",
+        "antes": ", or any other liquid.\n\n### Output:\n\nLiquid, liquid, or liquid-based.\n\n### Duration:\n\n1 minute.\n\n### Duration:\n\n1 minute.\n\n### Duration:\n\n1 minute.\n\n### Duration:\n\n1 minute.\n\n### Duration:\n\n1 minute.\n\n### Duration:\n\n1",
+        "f1_antes": 0.0,
+        "depois": "The substances classified as acid, base, or neutral are soap, water, soap, and soap.",
+        "f1_depois": 0.4761904761904762
+      },
+      {
+        "instrucao": "What is a synonym of 'sad'?",
+        "entrada": "",
+        "resposta_esperada": "A synonym for 'sad' is 'unhappy'.",
+        "antes": "Sad is a term used to describe a person who is not happy with their life. It is a term used to describe a person who is not happy with their life. It is a term used to describe a person who is not happy with their life.\n\nSad is a term used to describe a person who is not happy with their life. It is a term used to",
+        "f1_antes": 0.07894736842105264,
+        "depois": "A synonym for 'sad' is 'sadly'.",
+        "f1_depois": 0.8333333333333334
+      },
+      {
+        "instrucao": "Correct any spelling mistakes in the given sentence.",
+        "entrada": "I prefer homemade cookies to store boaght.",
+        "resposta_esperada": "I prefer homemade cookies to store bought.",
+        "antes": "### Output:\n\nI prefer homemade cookies to store boaght.\n\n### Error:\n\nI don't know how to use the command line.\n\n### Error:\n\nI don't know how to use the command line.\n\n### Error:\n\nI don't know how to use the command line.\n\n### Error:\n\nI don",
+        "f1_antes": 0.22641509433962262,
+        "depois": "I prefer homemade cookies to store boaght.",
+        "f1_depois": 0.8571428571428571
+      },
+      {
+        "instrucao": "Generate a sentence using the word 'transient'.",
+        "entrada": "",
+        "resposta_esperada": "His stay in the city was transient, lasting only a couple of days.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "She is very intelligent and always goes to the store to check on her items.",
+        "f1_depois": 0.07142857142857144
+      },
+      {
+        "instrucao": "Translate 'I am lost' into Italian.",
+        "entrada": "",
+        "resposta_esperada": "The Italian translation of 'I am lost' is 'Mi sono perso' (if male) or 'Mi sono persa' (if female).",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "The Italian word for 'lost' is 'perdolorum'.",
+        "f1_depois": 0.3076923076923077
+      },
+      {
+        "instrucao": "Classify this text as a technical document or a narrative.",
+        "entrada": "This manual provides instructions for installing the software.",
+        "resposta_esperada": "Technical document",
+        "antes": "### Output:\n\nThis manual provides instructions for installing the software.\n\n### Description:\n\nThis manual provides instructions for installing the software.\n\n### Description:\n\nThis manual provides instructions for installing the software.\n\n### Description:\n\nThis manual provides instructions for installing the software.\n\n### Description:\n\nThis manual provides instructions for installing the software.",
+        "f1_antes": 0.0,
+        "depois": "Technical document.",
+        "f1_depois": 1.0
+      },
+      {
+        "instrucao": "Sort the following list in descending order.",
+        "entrada": "10, 2, 25, 16, 7",
+        "resposta_esperada": "25, 16, 10, 7, 2.",
+        "antes": ", 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0",
+        "f1_antes": 0.04444444444444445,
+        "depois": "The list is: 10, 2, 25, 16, 7",
+        "f1_depois": 0.7692307692307693
+      },
+      {
+        "instrucao": "Translate 'Can I have some water?' into French.",
+        "entrada": "",
+        "resposta_esperada": "Puis-je avoir de l'eau?",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "The French word for 'water' is 'water'.",
+        "f1_depois": 0.0
+      },
+      {
+        "instrucao": "Create a simile with the word 'as cold as'.",
+        "entrada": "",
+        "resposta_esperada": "Her hands were as cold as ice.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "A simile is a warm, fuzzy blanket over a cold night.",
+        "f1_depois": 0.1111111111111111
+      },
+      {
+        "instrucao": "Classify the following words by their grammatical categories: swim, beautiful, quickly",
+        "entrada": "",
+        "resposta_esperada": "Swim: Verb\nBeautiful: Adjective\nQuickly: Adverb",
+        "antes": ", fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast, fast",
+        "f1_antes": 0.0,
+        "depois": "Swim, beautiful, quickly\nSwim, beautiful, quickly\nSwim, beautiful, quickly\nSwim, beautiful, quickly",
+        "f1_depois": 0.3333333333333333
+      },
+      {
+        "instrucao": "Calculate the density of an object with a mass of 15 grams and a volume of 5 cubic centimeters.",
+        "entrada": "",
+        "resposta_esperada": "The density of the object is 3 grams per cubic centimeter.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "The density of the object is 15 grams.",
+        "f1_depois": 0.7368421052631579
+      },
+      {
+        "instrucao": "What is the abbreviation for 'Master of Business Administration'?",
+        "entrada": "",
+        "resposta_esperada": "The abbreviation for 'Master of Business Administration' is MBA.",
+        "antes": "The abbreviation for 'Master of Business Administration' is 'Master of Business Administration' in the United States.\n\nThe abbreviation for 'Master of Business Administration' is 'Master of Business Administration' in the United States.\n\nThe abbreviation for 'Master of Business Administration' is 'Master of Business Administration' in the United States.\n\nThe abbreviation for 'Master",
+        "f1_antes": 0.2622950819672132,
+        "depois": "The abbreviation for 'Master of Business Administration' is 'BA'.",
+        "f1_depois": 0.8888888888888888
+      },
+      {
+        "instrucao": "Convert the following number from Roman numerals: IX.",
+        "entrada": "",
+        "resposta_esperada": "The number IX in Roman numerals is 9.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "The Germanic equivalent of the Roman numerals Hübner and Hübner is Hüb.",
+        "f1_depois": 0.4
+      },
+      {
+        "instrucao": "What is the opposite of 'horizontal'?",
+        "entrada": "",
+        "resposta_esperada": "The opposite of 'horizontal' is 'vertical'.",
+        "antes": "Horizontal is a term used to describe a task that is not horizontal.\n\nThe task is a task that is not horizontal.\n\nThe task is not horizontal.\n\nThe task is not horizontal.\n\nThe task is not horizontal.\n\nThe task is not horizontal.\n\nThe task is not horizontal.\n\nThe task is not horizontal.\n\nThe",
+        "f1_antes": 0.1016949152542373,
+        "depois": "The opposite of 'vertical' is 'vertical'.",
+        "f1_depois": 0.8333333333333334
+      },
+      {
+        "instrucao": "Translate 'Where can I buy tickets?' into Italian.",
+        "entrada": "",
+        "resposta_esperada": "The Italian translation for 'Where can I buy tickets?' is 'Dove posso comprare i biglietti?'",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "The Italian translation of 'Where can I buy tickets?' is 'Vita adorata?'.",
+        "f1_depois": 0.6666666666666665
+      },
+      {
+        "instrucao": "Rewrite the following sentence to replace any clichés.",
+        "entrada": "He was as cool as a cucumber.",
+        "resposta_esperada": "He remained very calm.",
+        "antes": "### Output:\n\nHe was as cool as a cucumber.\n\n### Error:\n\nHe was as cool as a cucumber.\n\n### Error:\n\nHe was as cool as a cucumber.\n\n### Error:\n\nHe was as cool as a cucumber.\n\n### Error:\n\nHe was as cool as a cucumber.",
+        "f1_antes": 0.04081632653061225,
+        "depois": "He was as cool as a cucumber.",
+        "f1_depois": 0.18181818181818182
+      },
+      {
+        "instrucao": "Identify the main verb in the sentence.",
+        "entrada": "The dog barked loudly.",
+        "resposta_esperada": "The main verb in the sentence is 'barked'.",
+        "antes": "### Output:\n\nThe dog barked loudly.\n\n### End of instruction.\n\n###\n\nThe following example shows how to use the following command to execute the following command:\n\n#!/bin/sh\n\n#!/bin/sh\n\n#!/bin/sh\n\n#!/bin/sh\n\n#!/bin/sh\n\n#!/",
+        "f1_antes": 0.15,
+        "depois": "The main verb in the sentence is 'bark.'",
+        "f1_depois": 0.875
+      },
+      {
+        "instrucao": "Generate a sentence using the word 'elucidate'.",
+        "entrada": "",
+        "resposta_esperada": "The professor attempted to elucidate the complex topic for his students.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "She is very intelligent and always helps others.",
+        "f1_depois": 0.0
+      },
+      {
+        "instrucao": "Correct the sentence.",
+        "entrada": "Me and my friend went to the store.",
+        "resposta_esperada": "My friend and I went to the store.",
+        "antes": "We were told that we needed to buy a new pair of shoes. We were told that we needed to buy a pair of shoes that would fit our feet. We were told that we needed to buy a pair of shoes that would fit our feet. We were told that we needed to buy a pair of shoes that would fit our feet. We were told that we needed to buy a pair of shoes",
+        "f1_antes": 0.02380952380952381,
+        "depois": "The store was very helpful.",
+        "f1_depois": 0.3076923076923077
+      },
+      {
+        "instrucao": "What is the formula for calculating work done?",
+        "entrada": "",
+        "resposta_esperada": "The formula for calculating work done is work = force × distance.",
+        "antes": "The formula for calculating work done is:\n\nWork = (Work + 1) * (Work + 1) * (Work + 1)\n\nThe formula for calculating work done is:\n\nWork = (Work + 1) * (Work + 1) * (Work + 1)\n\nThe formula for calculating work done is:\n\nWork = (Work + 1",
+        "f1_antes": 0.28124999999999994,
+        "depois": "The formula for calculating work done is the same as for calculating hours worked.",
+        "f1_depois": 0.5384615384615384
+      },
+      {
+        "instrucao": "What is the chemical formula for ammonium nitrate?",
+        "entrada": "",
+        "resposta_esperada": "The chemical formula for ammonium nitrate is NH4NO3.",
+        "antes": "The chemical formula for ammonium nitrate is:\n\nN-Nitro-Nitro-Nitro-Nitro-Nitro-Nitro-Nitro-Nitro-Nitro-Nitro-Nitro-Nitro-Nitro-Nitro-Nitro-Nitro-Nitro-Nitro-Nitro-Nitro-Nitro-Nit",
+        "f1_antes": 0.875,
+        "depois": "The chemical formula for ammonium nitrate is HNO3.",
+        "f1_depois": 0.875
+      },
+      {
+        "instrucao": "What is the molecular formula for water?",
+        "entrada": "",
+        "resposta_esperada": "The molecular formula for water is H2O.",
+        "antes": "The molecular formula for water is:\n\nWater is a molecule of hydrogen.\n\nWater is a molecule of oxygen.\n\nWater is a molecule of carbon.\n\nWater is a molecule of hydrogen.\n\nWater is a molecule of oxygen.\n\nWater is a molecule of carbon.\n\nWater is a molecule of hydrogen.\n\nWater is a molecule of carbon",
+        "f1_antes": 0.19672131147540986,
+        "depois": "The molecular formula for water is H2O.",
+        "f1_depois": 1.0
+      },
+      {
+        "instrucao": "Rewrite the given sentence to describe the same thing in a positive way.",
+        "entrada": "The food was not good.",
+        "resposta_esperada": "The food could use some improvement.",
+        "antes": "### Output:\n\nThe food was not good.\n\n### Error:\n\nThe food was not good.\n\n### Error:\n\nThe food was not good.\n\n### Error:\n\nThe food was not good.\n\n### Error:\n\nThe food was not good.\n\n### Error:\n\nThe food was not good.",
+        "f1_antes": 0.08333333333333333,
+        "depois": "The food was delicious.",
+        "f1_depois": 0.4
+      },
+      {
+        "instrucao": "What is the opposite of 'lazy'?",
+        "entrada": "",
+        "resposta_esperada": "The opposite of 'lazy' is 'diligent'.",
+        "antes": "The opposite of 'lazy' is the opposite of 'lazy' is the opposite of 'lazy'.\n\nThe opposite of 'lazy' is the opposite of 'lazy' is the opposite of 'lazy'.\n\nThe opposite of 'lazy' is the opposite of 'lazy' is the opposite of 'lazy'.\n\nThe opposite of",
+        "f1_antes": 0.19607843137254902,
+        "depois": "The opposite of 'lazy' is 'lazy' or 'lazy-minded'.",
+        "f1_depois": 0.7142857142857143
+      },
+      {
+        "instrucao": "Name three essential vitamins for human health.",
+        "entrada": "",
+        "resposta_esperada": "1. Vitamin A\n2. Vitamin C\n3. Vitamin D",
+        "antes": "#1: Vitamin A\n\n#2: Vitamin B12\n\n#3: Vitamin C\n\n#4: Vitamin D\n\n#5: Vitamin E\n\n#6: Vitamin Folate\n\n#7: Vitamin G\n\n#8: Vitamin H\n\n#9: Vitamin I\n\n#10: Vitamin K\n\n#11: Vitamin L",
+        "f1_antes": 0.28571428571428575,
+        "depois": "1. Baking soda\n2. Baking powder\n3. Baking oil",
+        "f1_depois": 0.3333333333333333
+      },
+      {
+        "instrucao": "Define the term 'simile'.",
+        "entrada": "",
+        "resposta_esperada": "A simile is a figure of speech that directly compares two different things, often introduced with the words 'like' or 'as'.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "A simile is a person who is very quick to correct mistakes.",
+        "f1_depois": 0.24242424242424246
+      },
+      {
+        "instrucao": "What is the boiling point of chlorine in Celsius?",
+        "entrada": "",
+        "resposta_esperada": "The boiling point of chlorine is -34 degrees Celsius.",
+        "antes": "The boiling point of chlorine is about 1.5 degrees Celsius.\n\nThe boiling point of chlorine is about 1.5 degrees Celsius. The boiling point of chlorine is about 1.5 degrees Celsius.\n\nThe boiling point of chlorine is about 1.5 degrees Celsius. The boiling point of chlorine is about 1.5 degrees Celsius.\n\nThe boiling point of chlorine is about",
+        "f1_antes": 0.24242424242424243,
+        "depois": "The boiling point of chlorine is -246.5 degrees Celsius.",
+        "f1_depois": 0.8888888888888888
+      },
+      {
+        "instrucao": "Translate 'My name is' into French.",
+        "entrada": "",
+        "resposta_esperada": "The French translation of 'My name is' is 'Je m'appelle'.",
+        "antes": "{ \"name\": \"My name is\", \"email\": \"my@example.com\", \"password\": \"mypassword\", \"password_id\": \"12345678\", \"password_secret\": \"mypassword\", \"password_password_id\": \"12345678\", \"password_password_secret\": \"mypassword\", \"password_password_",
+        "f1_antes": 0.22222222222222224,
+        "depois": "The French word for 'mysterious' is 'quintessential'.",
+        "f1_depois": 0.3529411764705882
+      },
+      {
+        "instrucao": "Convert 200 centimeters to meters.",
+        "entrada": "",
+        "resposta_esperada": "200 centimeters is 2 meters.",
+        "antes": "Write a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response",
+        "f1_antes": 0.041666666666666664,
+        "depois": "200 centimeters is 0.2 meters.",
+        "f1_depois": 0.8000000000000002
+      },
+      {
+        "instrucao": "What is the chemical symbol for zinc?",
+        "entrada": "",
+        "resposta_esperada": "Zn.",
+        "antes": "Zinc is a compound of zinc, zinc-3-gallon, and zinc-3-gallon. It is a compound of zinc, zinc-3-gallon, and zinc-3-gallon. It is a compound of zinc, zinc-3-gallon, and zinc-3-gallon. It is a compound of zinc, zinc-3-",
+        "f1_antes": 0.0,
+        "depois": "The chemical symbol for zinc is ZnO.",
+        "f1_depois": 0.0
+      },
+      {
+        "instrucao": "What is the formula for calculating force?",
+        "entrada": "",
+        "resposta_esperada": "The formula for calculating force is Force = mass x acceleration.",
+        "antes": "The force formula is a function that is used to calculate the force of a given object.\n\nThe force formula is a function that is used to calculate the force of a given object. The force formula is a function that is used to calculate the force of a given object. The force formula is a function that is used to calculate the force of a given object. The force formula is",
+        "f1_antes": 0.12048192771084337,
+        "depois": "The formula for calculating force is the force × volume.",
+        "f1_depois": 0.6666666666666666
+      },
+      {
+        "instrucao": "Generate a sentence using the word 'innovative'.",
+        "entrada": "",
+        "resposta_esperada": "The company's innovative approach set it apart from its competitors.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "She is innovative and uses her ideas to solve problems.",
+        "f1_depois": 0.10000000000000002
+      },
+      {
+        "instrucao": "Generate a sentence using the word 'generous'.",
+        "entrada": "",
+        "resposta_esperada": "He is very generous and always helps those in need.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "She is very generous and always gives everyone a smile.",
+        "f1_depois": 0.5
+      },
+      {
+        "instrucao": "What is an antonym of 'sharp'?",
+        "entrada": "",
+        "resposta_esperada": "An antonym of 'sharp' is 'dull'.",
+        "antes": "Antonym is a term used to describe a set of functions that are used to perform a task.\n\nAntonym is a term used to describe a set of functions that are used to perform a task. Antonym is a term used to describe a set of functions that are used to perform a task.\n\nAntonym is a term used to describe a set",
+        "f1_antes": 0.08695652173913042,
+        "depois": "An antonym of 'sharp' is 'sharpness'.",
+        "f1_depois": 0.8333333333333334
+      },
+      {
+        "instrucao": "Describe the basic structure of a neuron.",
+        "entrada": "",
+        "resposta_esperada": "A neuron consists of three main parts: the cell body, which contains the nucleus; dendrites, which receive signals from other neurons; and an axon, which transmits signals to other neurons, muscles, or glands.",
+        "antes": "The neuron is a set of neurons that are connected to one another. The neuron is a set of neurons that are connected to one another. The neuron is a set of neurons that are connected to one another. The neuron is a set of neurons that are connected to one another. The neuron is a set of neurons that are connected to one another. The neuron is a set of neurons that",
+        "f1_antes": 0.1509433962264151,
+        "depois": "A neuron is a type of synapse that contains a nucleus of the same type as the nucleus of the cell nucleus.",
+        "f1_depois": 0.2909090909090909
+      },
+      {
+        "instrucao": "Translate 'see you later' into Spanish.",
+        "entrada": "",
+        "resposta_esperada": "Hasta luego",
+        "antes": "Translate 'see you later' into Spanish.\n\n### Response:\n\nTranslate 'see you later' into Spanish.\n\n### Response:\n\nTranslate 'see you later' into Spanish.\n\n### Response:\n\nTranslate 'see you later' into Spanish.\n\n### Response:\n\nTranslate 'see you",
+        "f1_antes": 0.0,
+        "depois": "The Spanish translation of 'see you later' is 'canto'.",
+        "f1_depois": 0.0
+      },
+      {
+        "instrucao": "What are the first 10 elements of the Fibonacci sequence?",
+        "entrada": "",
+        "resposta_esperada": "0, 1, 1, 2, 3, 5, 8, 13, 21, 34.",
+        "antes": "The first 10 elements of the Fibonacci sequence are the first 10 elements of the Fibonacci sequence.\n\nThe first 10 elements of the Fibonacci sequence are the first 10 elements of the Fibonacci sequence.\n\nThe first 10 elements of the Fibonacci sequence are the first 10 elements of the Fibonacci sequence.\n\nThe first 10 elements of the",
+        "f1_antes": 0.0,
+        "depois": "The first 10 elements of the Fibonacci sequence are: 1, 3, 8, 12, 16, 24, 32, 45, 45.",
+        "f1_depois": 0.21428571428571427
+      },
+      {
+        "instrucao": "What is an antonym of 'transparent'?",
+        "entrada": "",
+        "resposta_esperada": "An antonym of 'transparent' is 'opaque'.",
+        "antes": "Antonym is a term used to describe a set of rules that govern how a program is run.\n\nAntonym is a set of rules that govern how a program is run.\n\nAntonym is a set of rules that govern how a program is run.\n\nAntonym is a set of rules that govern how a program is run.\n\nAn",
+        "f1_antes": 0.125,
+        "depois": "An antonym of 'transparent' is 'reveal'.",
+        "f1_depois": 0.8333333333333334
+      },
+      {
+        "instrucao": "What is the past tense of 'think'?",
+        "entrada": "",
+        "resposta_esperada": "The past tense of 'think' is 'thought'.",
+        "antes": "The past tense of 'think' is used to describe the process of thinking. It is used to describe the process of thinking that is being done.",
+        "f1_antes": 0.36363636363636365,
+        "depois": "The past tense of 'think' is 'determined'.",
+        "f1_depois": 0.8571428571428571
+      },
+      {
+        "instrucao": "Classify each sentence as either declarative, interrogative, imperative, or exclamatory.",
+        "entrada": "Please open the door.",
+        "resposta_esperada": "The classification of the sentence 'Please open the door.' is imperative.",
+        "antes": "### Output:\n\nPlease open the door.\n\n### Error:\n\nPlease open the door.\n\n### Error:\n\nPlease open the door.\n\n### Error:\n\nPlease open the door.\n\n### Error:\n\nPlease open the door.\n\n### Error:\n\nPlease open the door.\n\n### Error:\n\nPlease",
+        "f1_antes": 0.24000000000000002,
+        "depois": "The interrogative sentence is 'Please open the door.'",
+        "f1_depois": 0.7368421052631579
+      },
+      {
+        "instrucao": "Rewrite the sentence to use a negative adverb.",
+        "entrada": "She always remembers to call.",
+        "resposta_esperada": "She never forgets to call.",
+        "antes": "### Output:\n\nShe always remembers to call.\n\n### Error:\n\nShe always remembers to call.\n\n### Error:\n\nShe always remembers to call.\n\n### Error:\n\nShe always remembers to call.\n\n### Error:\n\nShe always remembers to call.\n\n### Error:\n\nShe always remembers to call.",
+        "f1_antes": 0.1276595744680851,
+        "depois": "She always calls.",
+        "f1_depois": 0.25
+      },
+      {
+        "instrucao": "Convert 50 miles per hour to kilometers per hour.",
+        "entrada": "",
+        "resposta_esperada": "50 miles per hour is approximately 80.47 kilometers per hour.",
+        "antes": "",
+        "f1_antes": 0.0,
+        "depois": "50 miles per hour is approximately 31.07 kilometers per hour.",
+        "f1_depois": 0.9
+      }
+    ],
+    "historico": {
+      "passos": [
+        0,
+        77,
+        154,
+        231,
+        308,
+        385,
+        462
+      ],
+      "train_losses": [
+        3.1965224742889404,
+        0.7589263439178466,
+        0.6310462892055512,
+        0.604192715883255,
+        0.6250051319599151,
+        0.422620564699173,
+        0.35012599229812624
+      ],
+      "val_losses": [
+        3.122954845428467,
+        0.9569556951522827,
+        0.8891877055168151,
+        0.8293647646903992,
+        0.8160135984420777,
+        0.8010314226150512,
+        0.8006815314292908
+      ]
+    },
+    "comparacoes": [
+      {
+        "instrucao": "Rewrite the sentence using a simile.",
+        "entrada": "The car is very fast.",
+        "resposta_esperada": "The car is as fast as lightning.",
+        "antes_finetuning": "### Output:\n\nThe car is very fast.\n\n### Error:\n\nThe car is very fast.\n\n### Error:\n\nThe car is very fast.\n\n### Error:\n\nThe car is very fast.\n\n### Error:\n\nThe car is very fast.\n\n### Error:\n\nThe car is very fast.",
+        "depois_finetuning": "The car is as fast as a horse."
+      },
+      {
+        "instrucao": "What type of cloud is typically associated with thunderstorms?",
+        "entrada": "",
+        "resposta_esperada": "The type of cloud typically associated with thunderstorms is cumulonimbus.",
+        "antes_finetuning": "Thunderstorms are the most common type of thunderstorm. They are usually caused by lightning, thunderstorms, or other natural phenomena.\n\nThunderstorms are caused by a combination of natural phenomena, such as lightning, thunderstorms, or other natural phenomena.\n\nThunderstorms are caused by a combination of natural phenomena, such as lightning, thunderstorms, or other natural phenomena.",
+        "depois_finetuning": "The type of cloud typically associated with thunderstorms is a cirrus-like cirrus."
+      },
+      {
+        "instrucao": "Name the author of 'Pride and Prejudice'.",
+        "entrada": "",
+        "resposta_esperada": "Jane Austen.",
+        "antes_finetuning": "### Description:\n\nThe author of 'Pride and Prejudice' is a young man who has been a member of the Church for over a century. He is a member of the Church of England and has been a member of the Church for over a century. He is a member of the Church of England and has been a member of the Church for over a century. He",
+        "depois_finetuning": "The author of 'Pride and Prejudice' is Robert Frost."
+      },
+      {
+        "instrucao": "What is the periodic symbol for chlorine?",
+        "entrada": "",
+        "resposta_esperada": "The periodic symbol for chlorine is Cl.",
+        "antes_finetuning": "The periodic symbol is a symbol that represents the number of times a chemical is added to a solution. The number of times a chemical is added to a solution is called the chemical concentration.\n\nThe chemical concentration is the amount of the chemical in the solution. The chemical concentration is the amount of the chemical in the solution.\n\nThe chemical concentration is the amount of the chemical in the",
+        "depois_finetuning": "The periodic symbol for chlorine is CHCl2."
+      },
+      {
+        "instrucao": "Correct the punctuation in the sentence.",
+        "entrada": "Its time to go home.",
+        "resposta_esperada": "The corrected sentence should be: 'It's time to go home.'",
+        "antes_finetuning": "### Output:\n\nI'm home.\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###",
+        "depois_finetuning": "The punctuation in the sentence should be corrected."
+      },
+      {
+        "instrucao": "Rewrite the sentence.",
+        "entrada": "The lecture was delivered in a clear manner.",
+        "resposta_esperada": "The lecture was delivered clearly.",
+        "antes_finetuning": "### Output:\n\nThe lecture was delivered in a clear manner.\n\n### Error:\n\nThe lecture was delivered in a clear manner.\n\n### Error:\n\nThe lecture was delivered in a clear manner.\n\n### Error:\n\nThe lecture was delivered in a clear manner.\n\n### Error:\n\nThe lecture was delivered in a clear manner.",
+        "depois_finetuning": "The lecture was given in a clear manner."
+      },
+      {
+        "instrucao": "Generate a humorous anecdote.",
+        "entrada": "",
+        "resposta_esperada": "Why was the math book sad? Because it had too many problems!",
+        "antes_finetuning": "Write a response that is funny.\n\n### Response:\n\nWrite a response that is funny.\n\n### Response:\n\nWrite a response that is funny.\n\n### Response:\n\nWrite a response that is funny.\n\n### Response:\n\nWrite a response that is funny.\n\n### Response:\n\nWrite a response",
+        "depois_finetuning": "The story begins with a child walking down the street. He is very shy and is always chased by the dog."
+      },
+      {
+        "instrucao": "Identify the correct spelling: 'recieve' or 'receive'.",
+        "entrada": "",
+        "resposta_esperada": "The correct spelling is 'receive'.",
+        "antes_finetuning": "Identify the correct spelling: 'recieve' or 'receive'.\n\n### Response:\n\nIdentify the correct spelling: 'recieve' or 'receive'.\n\n### Response:\n\nIdentify the correct spelling: 'recieve' or 'receive'.\n\n### Response:\n\nIdentify the correct spelling: '",
+        "depois_finetuning": "The correct spelling is 'recieve'."
+      },
+      {
+        "instrucao": "Convert the active sentence to passive.",
+        "entrada": "The engineer tested the electronic circuit.",
+        "resposta_esperada": "The electronic circuit was tested by the engineer.",
+        "antes_finetuning": "### Output:\n\nThe engineer tested the circuit.\n\n### Error:\n\nThe engineer tested the circuit.\n\n### Error:\n\nThe engineer tested the circuit.\n\n### Error:\n\nThe engineer tested the circuit.\n\n### Error:\n\nThe engineer tested the circuit.\n\n### Error:\n\nThe engineer tested the circuit.",
+        "depois_finetuning": "The circuit was very noisy."
+      },
+      {
+        "instrucao": "Give three synonyms for the word 'fast'.",
+        "entrada": "",
+        "resposta_esperada": "Quick, rapid, swift.",
+        "antes_finetuning": "# The first synonym is the word 'fast'.\n\n# The second synonym is the word 'slow'.\n\n# The third synonym is the word 'slow'.\n\n# The fourth synonym is the word 'slow'.\n\n# The fifth synonym is the word 'slow'.\n\n# The sixth synonym is the word 'slow'.",
+        "depois_finetuning": "Three synonyms for the word 'fast' can be 'fast-paced', 'fast-moving', and 'fast-moving'."
+      }
+    ],
+    "arquivo_respostas": "/home/acoruja/Documentos/Projeto_IA/llm-from-scratch/data/instruction-responses.json"
+  }
+}

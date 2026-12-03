@@ -32,6 +32,7 @@ from src.finetuning import (
     extrair_texto_resposta,
     formatar_instrucao,
     montar_config_gpt_pretreinado,
+    pontuar_resposta,
     preparar_modelo_classificacao,
 )
 from src.gpt.gpt_model import GPTModel
@@ -245,3 +246,17 @@ def test_dataset_instrucoes_e_extracao_de_resposta():
     prompt = formatar_instrucao(amostra[0])
     gerado = prompt + "\n\n### Response:\nHello!<|endoftext|>"
     assert extrair_texto_resposta(gerado, prompt) == "Hello!"
+
+
+def test_pontuar_resposta_exata_parcial_e_vazia():
+    """Response Evaluation: exata = 1 só quando os tokens normalizados coincidem."""
+    igual = pontuar_resposta("The circuit was tested.", "the circuit was tested")
+    assert igual["exata"] == 1.0
+    assert igual["f1_tokens"] == pytest.approx(1.0)
+
+    parcial = pontuar_resposta("The circuit works", "The circuit was tested")
+    assert parcial["exata"] == 0.0
+    # 2 tokens em comum: precisão 2/3, revocação 2/4 -> F1 = 4/7
+    assert parcial["f1_tokens"] == pytest.approx(4 / 7)
+
+    assert pontuar_resposta("", "algo")["f1_tokens"] == 0.0

@@ -3,3 +3,13 @@ __pycache__/
 .venv/
 .pytest_cache/
 .ipynb_checkpoints/
+
+# Sprint 6 — artefatos baixados/gerados pelos pipelines de fine-tuning
+data/gpt2_*
+data/*.part
+data/SMSSpamCollection*
+data/sms_spam_collection.zip
+data/spam_*.csv
+data/instruction-data.json
+data/instruction-responses.json
+*.pth

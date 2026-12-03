@@ -7,7 +7,7 @@
 **Universidade do Oeste de Santa Catarina — Campus de Joaçaba**
 Área das Ciências Exatas e Tecnológicas
 
-![Status](https://img.shields.io/badge/status-Sprint%202-blue)
+![Status](https://img.shields.io/badge/status-conclu%C3%ADdo-brightgreen)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
 ![Entrega](https://img.shields.io/badge/entrega%20final-03%2F12%2F2026-orange)
@@ -37,7 +37,7 @@
 | [Sobre o projeto](#sobre-o-projeto) | [Cronograma e progresso](#cronograma-e-progresso) |
 | [Objetivo](#objetivo) | [Glossário técnico](#glossário-técnico) |
 | [Corpus e recorte](#corpus-e-recorte) | [Experimentos](#experimentos) |
-| [Além do livro](#além-do-livro) | [Aplicação: em Desenvolvimento](#aplicação-em-desenvolvimento) |
+| [Além do livro](#além-do-livro) | [Resultados finais](#resultados-finais) |
 | [Escopo e delimitações](#escopo-e-delimitações) | [Reprodutibilidade](#reprodutibilidade) |
 | [Pipeline](#pipeline) | [Uso de IA generativa](#uso-de-ia-generativa) |
 | [Estrutura do repositório](#estrutura-do-repositório) | [Referência principal](#referência-principal) |
@@ -49,7 +49,9 @@
 
 Este repositório documenta a construção incremental de um modelo de linguagem baseado na arquitetura *Transformer*, implementado a partir de seus componentes fundamentais.
 
-O princípio orientador é a **implementação progressiva**: cada componente é construído, testado e compreendido individualmente antes de ser integrado ao conjunto. O projeto não recorre a modelos previamente treinados nem a serviços de inferência via API — o objetivo é compreender os mecanismos internos, e não consumir uma abstração pronta.
+O princípio orientador é a **implementação progressiva**: cada componente é construído, testado e compreendido individualmente antes de ser integrado ao conjunto. Até a Sprint 5 o modelo é treinado do zero; na Sprint 6, os pesos oficiais do GPT-2 são carregados **na arquitetura implementada aqui** para estudar *fine-tuning*. Nenhuma biblioteca de modelos prontos (Hugging Face `transformers`) nem serviço de inferência via API é usado — o objetivo é compreender os mecanismos internos, e não consumir uma abstração pronta.
+
+> **Estado: projeto concluído (03/12/2026).** As seis sprints foram entregues; 62 testes unitários passam (`pytest tests/`).
 
 O desenvolvimento acompanha, capítulo a capítulo, a obra de referência de Sebastian Raschka, em Python com PyTorch.
 
@@ -72,16 +74,16 @@ O desenvolvimento acompanha, capítulo a capítulo, a obra de referência de Seb
 
 A arquitetura é definida pela obra de referência; o **corpus é escolha deste projeto**, e é ele que lhe confere identidade.
 
-| | |
-|:--|:--|
-| **Domínio escolhido** | Texto técnico de eletrônica em português |
-| **Justificativa** | Vocabulário restrito e terminologia estável favorecem um modelo de dimensões modestas; permite avaliação qualitativa por conhecimento de domínio |
-| **Origem** | *(preencher: apostilas, datasheets, material didático próprio)* |
-| **Volume** | *(preencher após consolidação)* |
+| Etapa | Conjunto de dados | Volume |
+|:--|:--|:--|
+| Tokenização, atenção, pré-treinamento (Sprints 2–5) | `data/the-verdict.txt` (*The Verdict*, Edith Wharton, domínio público) | 20 479 caracteres · 5 145 tokens BPE |
+| Pesos pré-treinados (Sprint 6) | Checkpoint oficial GPT-2 124M (OpenAI) | 124 M parâmetros, treinados no WebText |
+| Fine-tuning de classificação (Sprint 6) | SMS Spam Collection (UCI) | 5 572 mensagens → 1 494 balanceadas |
+| Instruction fine-tuning (Sprint 6) | `instruction-data.json` (Cap. 7 da obra) | 1 100 pares instrução/resposta |
 
-Esta decisão atravessa todo o projeto. O tamanho de vocabulário do tokenizador, o comportamento das *embeddings* e a qualidade do texto gerado são consequências diretas dela — e cada sprint registra o impacto observado.
+**Sobre o domínio de eletrônica.** O plano inicial previa um corpus próprio de texto técnico de eletrônica em português. Ele não foi consolidado a tempo; para manter os resultados comparáveis com a obra de referência, os experimentos usaram os conjuntos acima. O domínio aparece nos testes qualitativos (prompts sobre circuitos e resistores na Sprint 6) e fica registrado como trabalho futuro: um conjunto de instruções de eletrônica em português aproveitaria diretamente o pipeline de `src/finetuning/instruction.py`.
 
-A escolha também estabelece continuidade com a Sprint 6, dedicada a *fine-tuning* e adaptação a tarefas específicas.
+As bases da Sprint 6 e os pesos do GPT-2 (~500 MB) são baixados automaticamente para `data/` na primeira execução e não são versionados.
 
 ## Além do livro
 
@@ -108,7 +110,9 @@ A razão é de prioridade, não de viabilidade. O projeto é incremental e seman
 
 **Escala do modelo.** Dimensões compatíveis com os recursos computacionais disponíveis. O objetivo não é competir com modelos comerciais de larga escala, mas compreender experimentalmente os fundamentos de sua construção.
 
-**Sem modelos pré-treinados nem APIs.** O recurso a pesos pré-treinados restringe-se ao que a obra de referência prevê no contexto de *fine-tuning*, nos capítulos finais.
+**Sem APIs e sem bibliotecas de modelos prontos.** O recurso a pesos pré-treinados restringe-se ao que a obra de referência prevê no contexto de *fine-tuning* (Sprint 6): os tensores do GPT-2 são lidos e copiados um a um para os módulos implementados nas Sprints 2 a 4.
+
+**Avaliação de respostas.** O livro usa um LLM juiz (Llama 3 via Ollama) para pontuar as respostas do Capítulo 7. Este projeto usa métricas automáticas locais (F1 de tokens e correspondência exata), sem dependência de outro modelo.
 
 ## Pipeline
 
@@ -135,6 +139,14 @@ A razão é de prioridade, não de viabilidade. O projeto é incremental e seman
      │                    ┌──────────────┴──────────────┐
      │                    ▼                             ▼
      └───────────▶  Treinamento              Geração de Texto
+                          │
+                          ▼
+              Pesos pré-treinados (GPT-2)
+                          │
+              ┌───────────┴────────────┐
+              ▼                        ▼
+   Fine-tuning de classificação   Instruction fine-tuning
+        (spam × não spam)          (seguir instruções)
 ```
 
 Cada etapa corresponde a um módulo independente do repositório, com testes próprios e registro de experimentos.
@@ -151,7 +163,8 @@ projeto-llm/
 │   ├── gpt/                # Cap. 4 — modelo GPT integrado
 │   ├── training/           # Cap. 5 — laço de treinamento, perda, otimizadores
 │   ├── generation/         # Cap. 5 — estratégias de geração de texto
-│   └── finetuning/         # Cap. 6 e 7 — adaptação a tarefas específicas
+│   ├── finetuning/         # Cap. 5.5, 6 e 7 — pesos GPT-2, classificação, instruções
+│   └── pipeline.py         # integração dos componentes das Sprints 2–4
 ├── sprints/
 │   ├── sprint-01/
 │   │   ├── notas.md        # Notas de leitura orientada
@@ -159,9 +172,12 @@ projeto-llm/
 │   │   └── README.md       # Como reproduzir os experimentos
 │   └── ...
 ├── glossario/
-│   └── glossario.md        # Glossário cumulativo do semestre
+│   ├── glossario.md        # Glossário cumulativo (markdown)
+│   └── GLOSSARIOFINALVITORIAMATHEUS.pdf   # versão final completa (Caps. 1–7)
 ├── experimentos/
 │   ├── notebooks/
+│   ├── sprint-05-experimentos.py
+│   ├── sprint-06-experimentos.py
 │   └── resultados/         # Métricas, curvas de perda, comparativos
 ├── data/                   # Corpus de treinamento
 ├── tests/                  # Testes unitários por componente
@@ -203,13 +219,13 @@ Os componentes implementados em sprints anteriores são reutilizados e integrado
 | 10/09 | 3 | 3 | *Scaled dot-product* e *causal attention* | ✅ |
 | 17/09 | 3 | 3 | *Multi-head attention* e comparativos | ✅ |
 | 24/09 | 3 | 3 | Integração da atenção e **entrega da Sprint 3** | ✅ |
-| 15/10 | 4 | 4 | *Transformer block*, *layer norm*, *feed-forward* | ▢ |
-| 22/10 | 4 | 4 | Conexões residuais e construção do GPT | ▢ |
-| 29/10 | 4 | 4 | Inferência, geração e **entrega da Sprint 4** | ▢ |
+| 15/10 | 4 | 4 | *Transformer block*, *layer norm*, *feed-forward* | ✅ |
+| 22/10 | 4 | 4 | Conexões residuais e construção do GPT | ✅ |
+| 29/10 | 4 | 4 | Inferência, geração e **entrega da Sprint 4** | ✅ |
 | 05/11 | 5 | 5 | Treinamento, função de perda, otimizadores | ✅ |
 | 12/11 | 5 | 5 | Avaliação do treinamento e hiperparâmetros e **entrega da Sprint 5** | ✅ |
-| 19/11 | 6 | 6 e 7 | *Fine-tuning* e integração final | ▢ |
-| **03/12** | — | — | **Entrega final**: repositório, glossário, relatório | ▢ |
+| 19/11 | 6 | 6 e 7 | *Fine-tuning* e integração final | ✅ |
+| **03/12** | — | — | **Entrega final**: repositório, glossário, relatório | ✅ |
 
 ## Glossário técnico
 
@@ -241,31 +257,42 @@ Os resultados são registrados em `experimentos/resultados/` e **discutidos** �
 | Transformer | Profundidade e estabilidade do treinamento | 4 |
 | Treinamento | Taxa de aprendizado, tamanho de lote, agendamento | 5 |
 | Geração | Temperatura, *top-k* e diversidade do texto gerado | 5 |
+| Pesos | Aleatórios × pré-treinados: perda, perplexidade, entropia, geração | 6 |
+| Classificação | Congelamento de camadas; métricas antes × depois do ajuste | 6 |
+| Instruções | Perda e qualidade das respostas antes × depois do ajuste | 6 |
 
-## Aplicação: em Desenvolvimento
+## Resultados finais
 
-### Sprint 6 — Fine-tuning e Adaptação a Tarefas Específicas
+O semestre percorreu os sete capítulos da obra: do tokenizador ao GPT completo, do treino do zero ao *fine-tuning* de um modelo pré-treinado. Os números abaixo foram medidos na Sprint 6; detalhes em [`experimentos/resultados/sprint-06-experimentos.md`](experimentos/resultados/sprint-06-experimentos.md) e [`sprints/Sprint-6/README.md`](sprints/Sprint-6/README.md).
 
-Na Sprint 6, está sendo estudada a possibilidade de realizar o *fine-tuning* e a adaptação do modelo de linguagem para tarefas ou domínios específicos.
+| Etapa | Antes | Depois |
+|:--|--:|--:|
+| **Pesos pré-treinados** — perda em `the-verdict.txt` | 10,99 (aleatório) | **3,98** (GPT-2 124M) |
+| **Classificação de spam** — acurácia no teste (300 msgs) | 50,3 % | **95,7 %** (F1 95,7 %) |
+| **Seguir instruções** — perda no teste (110 instruções) | 4,20 | **0,79** |
+| **Seguir instruções** — F1 de tokens das respostas | 0,11 | **0,56** |
 
-Nesta etapa, ainda estão sendo avaliadas diferentes possibilidades de aplicação para o modelo, considerando quais áreas poderiam se beneficiar de uma especialização e quais conjuntos de dados poderiam ser utilizados para esse processo. A definição do domínio, das tarefas e da estratégia de *fine-tuning* ainda está em desenvolvimento.
+**O que se aprendeu.** Construir e pré-treinar um modelo é a parte cara: em 5 mil tokens o GPT treinado do zero apenas memoriza (Sprint 5). Carregar pesos pré-treinados na mesma arquitetura dá, sem treino algum, um modelo fluente. Adaptá-lo custa minutos: treinando só 5,7 % dos parâmetros ele vira um classificador de spam com 95,7 % de acurácia; treinando todos por 2 épocas ele passa a responder instruções no formato de um assistente — embora, no tamanho de 124M, ainda erre fatos que nunca soube.
 
-O objetivo desta etapa é identificar uma aplicação que permita avaliar, de forma prática, os benefícios da especialização do modelo em comparação ao seu comportamento geral. Entre os critérios considerados estão a disponibilidade e qualidade dos dados, a possibilidade de avaliar objetivamente as respostas e a compatibilidade do domínio escolhido com as capacidades e limitações do modelo.
-
-Dessa forma, o *fine-tuning* ainda não é considerado uma etapa concluída, permanecendo como uma possibilidade em investigação dentro do desenvolvimento do projeto. A definição do domínio de aplicação e da metodologia de treinamento será realizada conforme os resultados das análises e experimentações das etapas anteriores.
+**Limitações.** Corpus próprio de eletrônica não consolidado; GPT-2 124M (o maior que coube em 4 GB de GPU); avaliação de respostas por sobreposição de palavras, sem LLM juiz; uma única semente por experimento.
 
 ## Reprodutibilidade
 
 ```bash
-git clone <url-do-repositorio>
-cd projeto-llm
+git clone https://github.com/aCoruja/llm-from-scratch.git
+cd llm-from-scratch
 
-python3.11 -m venv .venv            # requer Python 3.11 (tensorflow ainda não suporta versões mais novas)
+python3.11 -m venv .venv            # testado com Python 3.11
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 
 pip install -r requirements.txt
-pytest tests/                       # verifica os componentes implementados
+pytest tests/                       # verifica os componentes implementados (62 testes)
+
+# Sprint 6: baixa GPT-2 e as bases, roda os três pipelines e grava os resultados
+PYTHONPATH=. python experimentos/sprint-06-experimentos.py
 ```
+
+Na Sprint 6 o uso de GPU é recomendado (o instruction fine-tuning treina os 163 M parâmetros); em CPU todo o processo funciona, porém mais devagar. O `tensorflow` é opcional: sem ele, os pesos do GPT-2 são lidos do `pytorch_model.bin` oficial.
 
 Cada sprint possui instruções próprias em `sprints/sprint-NN/README.md`, permitindo reproduzir isoladamente os experimentos correspondentes.
 

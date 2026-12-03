@@ -166,3 +166,144 @@ tabela para este capítulo serão migradas para cá em uma sprint futura.
 | Função | Entrada literal da arquitetura GPT — ponto de saída desta Sprint e ponto de entrada da Sprint 3 (mecanismo de atenção). |
 | Relações | Resultado de Token embedding + Positional embedding; forma `(batch_size, context_length, output_dim)`, a mesma esperada pela primeira camada de *self-attention*. |
 | Exemplo | Para `batch_size=8`, `context_length=4`, `output_dim=256`: input embedding tem forma `(8, 4, 256)`. |
+
+## Capítulos 3 a 5 — Atenção, arquitetura GPT e pré-treinamento
+
+> As entradas das Sprints 3, 4 e 5 estão nos PDFs cumulativos
+> [`Glossariomatheusevitoriacapitulo1234.pdf`](Glossariomatheusevitoriacapitulo1234.pdf) e
+> [`GlossariomatheusevitoriacapituloSPRINT5.pdf`](GlossariomatheusevitoriacapituloSPRINT5.pdf).
+> A versão final e completa de todo o semestre (Capítulos 1 a 7) é
+> [`GLOSSARIOFINALVITORIAMATHEUS.pdf`](GLOSSARIOFINALVITORIAMATHEUS.pdf).
+
+## Capítulos 6 e 7 — Fine-tuning e adaptação de modelos (Sprint 6)
+
+> Fonte: Sprint 6. As mesmas entradas, com mais detalhes, estão nos Capítulos 6 e 7 de
+> [`GLOSSARIOFINALVITORIAMATHEUS.pdf`](GLOSSARIOFINALVITORIAMATHEUS.pdf). Os exemplos
+> citam o código em [`src/finetuning/`](../src/finetuning/) e os resultados medidos em
+> [`experimentos/resultados/sprint-06-experimentos.md`](../experimentos/resultados/sprint-06-experimentos.md).
+
+### Fine-Tuning (Ajuste fino)
+
+| Campo | Conteúdo |
+|:--|:--|
+| Definição | Continuação do treinamento de um modelo já pré-treinado, com um conjunto de dados menor e rotulado, para especializá-lo em uma tarefa ou comportamento. |
+| Função | Aproveita o conhecimento linguístico geral adquirido no pré-treinamento e o direciona para um objetivo específico com custo muito menor que treinar do zero. |
+| Relações | Parte de [Pretrained Weights](#pretrained-weights-pesos-pré-treinados); é a etapa prática do [Transfer Learning](#transfer-learning-aprendizado-por-transferência); divide-se em [Classification Fine-Tuning](#classification-fine-tuning-ajuste-fino-para-classificação) e [Instruction Fine-Tuning](#instruction-fine-tuning-ajuste-fino-por-instruções), ambos casos de [Supervised Fine-Tuning](#supervised-fine-tuning-sft-ajuste-fino-supervisionado). |
+| Exemplo | O GPT-2 124M, que só completava texto, passa a classificar SMS como spam após 5 épocas sobre ~1 000 mensagens rotuladas (`executar_pipeline_classificacao`). |
+
+### Pretrained Weights (Pesos pré-treinados)
+
+| Campo | Conteúdo |
+|:--|:--|
+| Definição | Valores dos parâmetros de um modelo obtidos em um pré-treinamento prévio, em geral sobre um corpus muito grande, e distribuídos para reutilização. |
+| Função | Substituem a inicialização aleatória: o modelo já começa sabendo gramática, vocabulário e fatos gerais, reduzindo a perda inicial de ~10,9 para ~3–4. |
+| Relações | Precisam ser associados tensor a tensor à arquitetura implementada (`carregar_pesos_no_gpt`); ponto de partida do [Fine-Tuning](#fine-tuning-ajuste-fino) e do [Transfer Learning](#transfer-learning-aprendizado-por-transferência). |
+| Exemplo | `params["blocks"][b]["attn"]["c_attn"]["w"]` `(768, 2304)` é dividido em três e transposto para `W_query`, `W_key` e `W_value` do `MultiHeadAttention` da Sprint 3. |
+
+### Transfer Learning (Aprendizado por transferência)
+
+| Campo | Conteúdo |
+|:--|:--|
+| Definição | Estratégia de reutilizar o conhecimento aprendido em uma tarefa-fonte (prever o próximo token em texto geral) para resolver outra tarefa-alvo (classificar, seguir instruções). |
+| Função | Viabiliza bons resultados com poucos dados rotulados e pouco poder computacional. |
+| Relações | Materializado pelo [Fine-Tuning](#fine-tuning-ajuste-fino) sobre [Pretrained Weights](#pretrained-weights-pesos-pré-treinados), frequentemente com [Frozen Layers](#frozen-layers-camadas-congeladas). |
+| Exemplo | As representações internas que o GPT-2 aprendeu sobre a web servem para separar spam de mensagens comuns treinando apenas ~5,7 % dos parâmetros. |
+
+### Classification Fine-Tuning (Ajuste fino para classificação)
+
+| Campo | Conteúdo |
+|:--|:--|
+| Definição | Fine-tuning em que a saída do modelo deixa de ser uma distribuição sobre o vocabulário e passa a ser uma distribuição sobre um conjunto fixo de classes. |
+| Função | Transforma um modelo gerativo em um classificador de textos (rótulo discreto por entrada). |
+| Relações | Exige um [Classification Head](#classification-head-cabeçote-de-classificação); costuma usar [Frozen Layers](#frozen-layers-camadas-congeladas); medido por [Classification Accuracy](#classification-accuracy-acurácia-de-classificação) no [Evaluation Dataset](#evaluation-dataset-conjunto-de-avaliação). |
+| Exemplo | `preparar_modelo_classificacao(model, num_classes=2)` + `treinar_classificador(...)` sobre a base SMS Spam Collection balanceada. |
+
+### Instruction Fine-Tuning (Ajuste fino por instruções)
+
+| Campo | Conteúdo |
+|:--|:--|
+| Definição | Fine-tuning gerativo em que o modelo aprende a produzir a resposta esperada para uma instrução em linguagem natural, mantendo o objetivo de prever o próximo token. |
+| Função | Aproxima o comportamento do modelo ao de um assistente conversacional: em vez de continuar o texto, ele responde ao pedido e para. |
+| Relações | Usa um [Instruction Dataset](#instruction-dataset-conjunto-de-instruções) formatado em template (Alpaca); mantém o `out_head` do vocabulário (diferente do [Classification Head](#classification-head-cabeçote-de-classificação)); avaliado por [Response Evaluation](#response-evaluation-avaliação-de-respostas). |
+| Exemplo | `executar_pipeline_instrucoes()` treina o GPT-2 124M por 2 épocas sobre 935 pares instrução/resposta. |
+
+### Classification Head (Cabeçote de classificação)
+
+| Campo | Conteúdo |
+|:--|:--|
+| Definição | Camada linear final que projeta o vetor oculto (`emb_dim`) no número de classes da tarefa, substituindo a camada de saída do vocabulário. |
+| Função | Produz os *logits* das classes; o `argmax` deles é a classe predita. |
+| Relações | Substitui o `out_head` (768 → 50 257) do GPT; recebe apenas o vetor do **último token** (`[:, -1, :]`), único que enxerga toda a sequência por causa da máscara causal; sempre faz parte dos [Trainable Parameters](#trainable-parameters-parâmetros-treináveis). |
+| Exemplo | `model.out_head = nn.Linear(768, 2)` — 1 538 parâmetros, inicializados aleatoriamente. |
+
+### Frozen Layers (Camadas congeladas)
+
+| Campo | Conteúdo |
+|:--|:--|
+| Definição | Camadas cujos parâmetros têm `requires_grad = False`: participam do *forward*, mas não recebem gradiente nem são atualizadas pelo otimizador. |
+| Função | Preservam o conhecimento pré-treinado, reduzem memória e tempo de treino e diminuem o risco de sobreajuste com poucos dados. |
+| Relações | Complementares aos [Trainable Parameters](#trainable-parameters-parâmetros-treináveis); a escolha de quais camadas congelar é decisão central do [Classification Fine-Tuning](#classification-fine-tuning-ajuste-fino-para-classificação). |
+| Exemplo | Embeddings e `trf_blocks[0..10]` congelados; só `trf_blocks[11]`, `final_norm` e o novo `out_head` treinam. |
+
+### Trainable Parameters (Parâmetros treináveis)
+
+| Campo | Conteúdo |
+|:--|:--|
+| Definição | Subconjunto dos parâmetros do modelo com `requires_grad = True`, os únicos ajustados durante o treinamento. |
+| Função | Determina a capacidade de adaptação e o custo do fine-tuning; só eles são passados ao otimizador. |
+| Relações | Somados às [Frozen Layers](#frozen-layers-camadas-congeladas) totalizam o modelo; no [Instruction Fine-Tuning](#instruction-fine-tuning-ajuste-fino-por-instruções) deste projeto todos os parâmetros são treináveis. |
+| Exemplo | `sum(p.numel() for p in model.parameters() if p.requires_grad)` → 7 090 946 de 124 441 346 (5,70 %). |
+
+### Supervised Fine-Tuning — SFT (Ajuste fino supervisionado)
+
+| Campo | Conteúdo |
+|:--|:--|
+| Definição | Fine-tuning com pares entrada → saída rotulados por pessoas (ou curadoria), minimizando a perda entre a saída do modelo e o rótulo. |
+| Função | Ensina explicitamente o comportamento desejado, ao contrário do pré-treinamento, que é auto-supervisionado em texto bruto. |
+| Relações | Engloba o [Classification Fine-Tuning](#classification-fine-tuning-ajuste-fino-para-classificação) (rótulo = classe) e o [Instruction Fine-Tuning](#instruction-fine-tuning-ajuste-fino-por-instruções) (rótulo = resposta). |
+| Exemplo | `(mensagem, 1)` para spam; `(instrução, resposta esperada)` para instruções. |
+
+### Instruction Dataset (Conjunto de instruções)
+
+| Campo | Conteúdo |
+|:--|:--|
+| Definição | Coleção de exemplos com três campos: `instruction` (o pedido), `input` (contexto opcional) e `output` (resposta esperada). |
+| Função | Fornece os pares supervisionados do [Instruction Fine-Tuning](#instruction-fine-tuning-ajuste-fino-por-instruções). |
+| Relações | Cada registro é formatado no template Alpaca (`### Instruction:`, `### Input:`, `### Response:`) por `formatar_instrucao`; dividido em treino/validação/teste (85/5/10 %). |
+| Exemplo | `{"instruction": "Convert the active sentence to passive.", "input": "The engineer tested the circuit.", "output": "The circuit was tested by the engineer."}` |
+
+### Training Batch (Lote de treinamento)
+
+| Campo | Conteúdo |
+|:--|:--|
+| Definição | Grupo de exemplos processados juntos em um passo de otimização; no fine-tuning, os exemplos têm tamanhos diferentes e precisam ser padronizados. |
+| Função | Permite paralelismo e estimativas de gradiente mais estáveis. |
+| Relações | Montado pelo `DataLoader` com uma *collate function*: padding com `<|endoftext|>` (50256) e, nas instruções, alvos deslocados em 1 e tokens de padding extras trocados por `-100` (ignorados pela perda). Ver [Batch](#batch-lote). |
+| Exemplo | `colar_lote_instrucoes` padroniza o lote ao maior exemplo **daquele lote** (padding dinâmico), em vez de ao maior de todo o dataset. |
+
+### Classification Accuracy (Acurácia de classificação)
+
+| Campo | Conteúdo |
+|:--|:--|
+| Definição | Fração de exemplos cuja classe predita (`argmax` dos logits) coincide com o rótulo real: `(VP + VN) / total`. |
+| Função | Métrica principal e mais direta do desempenho do classificador. |
+| Relações | Calculada no [Evaluation Dataset](#evaluation-dataset-conjunto-de-avaliação); em bases desbalanceadas pode enganar, por isso é complementada por precisão, revocação e F1-score (`calcular_metricas_classificacao`). |
+| Exemplo | Base balanceada 50/50: um modelo que chuta sempre a mesma classe obtém ~50 % de acurácia. |
+
+### Evaluation Dataset (Conjunto de avaliação)
+
+| Campo | Conteúdo |
+|:--|:--|
+| Definição | Dados separados que **não** participam do treinamento, usados apenas para medir o desempenho final do modelo. |
+| Função | Estima como o modelo se comporta em textos inéditos e revela sobreajuste. |
+| Relações | Distinto do conjunto de validação (usado durante o treino para acompanhar a perda); base da [Classification Accuracy](#classification-accuracy-acurácia-de-classificação) e da [Response Evaluation](#response-evaluation-avaliação-de-respostas). |
+| Exemplo | 20 % das mensagens de spam (`data/spam_test.csv`) e 10 % das instruções ficam reservadas para teste. |
+
+### Response Evaluation (Avaliação de respostas)
+
+| Campo | Conteúdo |
+|:--|:--|
+| Definição | Avaliação da qualidade das respostas geradas pelo modelo ajustado com instruções, comparando-as com a resposta de referência. |
+| Função | Mede se o modelo realmente segue as instruções, algo que a perda sozinha não captura. |
+| Relações | Pode ser manual, por métricas automáticas de sobreposição ou por um LLM juiz (o livro usa Llama 3 via Ollama). Este projeto usa F1 de tokens e correspondência exata (`pontuar_resposta`, `avaliar_respostas`). |
+| Exemplo | Esperado `"The circuit was tested by the engineer."`; antes do ajuste o modelo repete a instrução (F1 baixo); depois responde a frase na voz passiva (F1 alto). |
